@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-10T20:02Z
-updated: 2026-12-10T20:44Z
+updated: 2026-12-10T20:52Z
 project: mobile-forex-automation
 type: implementation-plan
 item: MF-MAINT-01
-status: approved
+status: in-progress
 approved: "2026-12-10"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
@@ -177,3 +177,32 @@ The maintainer retains the original instruction privately. Public decision by ro
 
 Planning and review used read-only evidence. The planning exemption covered
 the proposal and its index. Approval was recorded before implementation.
+
+### 10 December 2026 · Repair submitted for review
+
+Approval commit `8a679a6` preceded the lock change `4b2aac3`. The
+[implementation log](../implementation-logs/2026-12-10_mobile-forex-dependency-repair.md)
+records commands, the dependency review, negative controls and limitations.
+
+  - **Resolution.** All preferred targets resolved within the original
+    manifest. The initial npm update also changed six unrelated resolutions.
+    Restoring those inputs and asking npm to validate the narrower graph
+    retained all fixes. No override, engine, policy or product change was needed.
+  - **Baseline reconciliation.** The old count of 97 preceded GEMINI-01.
+    Commit `4baf43c` added one Pages base-path test. Inspection and execution
+    established 98 unit tests before repair. The factual README correction
+    records the count and emulation accurately. The approved design above
+    retains the original planning evidence.
+  - **Result.** The full audit fell from 15 affected entries to zero.
+    Production stayed at zero. Windows passed at both engine floors. Node 24
+    passed all 98 unit tests and 31 browser executions with identical names.
+    Both engines loaded the local subpath build and reached the trading screen.
+  - **Open evidence.** Linux package selection passed locally using npm's
+    platform flags. Docker Desktop could not attach its WSL data device.
+    Require native Ubuntu evidence from the reviewed workflow.
+
+Keep maintenance open. Check the draft, obtain separate merge authority,
+repeat the audits on the integrated tree and inspect main CI. Verify the
+published revision, asset URLs and a synthetic journey on the live demo.
+Record delivery through review only after those checks. Reuse the existing
+index for any later workflow adoption.

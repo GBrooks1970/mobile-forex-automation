@@ -24,18 +24,18 @@ reload; your profile stays signed in.” See
 
 ## Status
 
-**Delivery and review remediation — complete.** MF-01…MF-14, TRIAGE-01…06, and CODEX-01…10
-cover the responsive SUT, deterministic domain core, desktop/mobile E2E, real Pixel/iPhone
+**Delivery and review remediation — complete.** MF-01…MF-14, TRIAGE-01…06, CODEX-01…10 and GEMINI-01…05
+cover the responsive SUT, deterministic domain core, desktop/mobile E2E, emulated Pixel/iPhone
 breakpoint checks, Screenplay journeys, CI gate, verified Pages deployment, registry onboarding,
 [v1 handover](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/session-notes/mobile-forex-automation_session-notes_v1_20260714T0629Z.md),
-and [portfolio landing card](https://gbrooks1970.github.io/portfolio/). The current gate is green
-with **97 unit tests + 31 Playwright executions**, and the backlog has zero outstanding items. See
+and [portfolio landing card](https://gbrooks1970.github.io/portfolio/). The suite contains
+**98 unit tests + 31 Playwright executions**. See
 [`docs/design-document.md`](docs/design-document.md),
 [`docs/adr/ADR-0001-approach.md`](docs/adr/ADR-0001-approach.md) (approach: web + Playwright
 emulation, "A now, native later"),
 [`docs/adr/ADR-0002-profile-only-persistence.md`](docs/adr/ADR-0002-profile-only-persistence.md)
-(profile persistence and trading-state reset), and [`docs/backlog.md`](docs/backlog.md) (roadmap
-MF-01…MF-14 plus review remediation).
+(profile persistence and trading-state reset), and [`docs/backlog.md`](docs/backlog.md) (current maintenance,
+roadmap and review history).
 
 ## Approach
 
@@ -48,7 +48,7 @@ or modelling margin. The cash balance changes only when realised net P&L is appl
 
 ## Test evidence
 
-- **Unit:** 97 Vitest tests covering seeded feed determinism, integer P&L/commission/swap,
+- **Unit:** 98 Vitest tests covering seeded feed determinism, integer P&L/commission/swap,
   validation boundaries, session state, portfolio lifecycle, and responsive layout.
 - **Desktop E2E:** Chromium journeys for login, watchlist ticks, order/close/P&L, history, and live
   responsive reflow.
