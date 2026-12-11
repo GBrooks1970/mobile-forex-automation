@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-11T08:18Z
+updated: 2026-12-11T08:19Z
 project: mobile-forex-automation
 type: implementation-plan
 item: LIFECYCLE-P7-B3
-status: approved
+status: in-progress
 approved: "2026-12-10"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 local-edition-created: 2026-12-11T08:18Z
 language: en-GB
 ---
@@ -88,3 +88,12 @@ and opening a draft PR. The maintainer holds the original decision.
 The planning exemption covers preparation and indexing of this approved
 local edition. Append implementation, verification and handover evidence
 as it becomes available.
+
+### 11 December 2026 · Draft review
+
+Commit `e89142e` recorded the plan and index before the README and
+template edits. The README links the current decisions and all five
+workflow questions. The template is usable from the plan directory.
+The existing MF-MAINT-01 index row retains its recorded delivery.
+Review the project checks on the draft. Delivery requires the owner's
+merge decision and acceptance on the integrated revision.
