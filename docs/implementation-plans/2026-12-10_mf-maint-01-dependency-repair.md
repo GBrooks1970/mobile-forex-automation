@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-10T20:02Z
-updated: 2026-12-10T20:52Z
+updated: 2026-12-11T08:02Z
 project: mobile-forex-automation
 type: implementation-plan
 item: MF-MAINT-01
-status: in-progress
+status: implemented
 approved: "2026-12-10"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-11"
 language: en-GB
 ---
 
@@ -206,3 +206,19 @@ repeat the audits on the integrated tree and inspect main CI. Verify the
 published revision, asset URLs and a synthetic journey on the live demo.
 Record delivery through review only after those checks. Reuse the existing
 index for any later workflow adoption.
+
+### 11 December 2026 · Delivered
+
+  - The project owner authorised merging [PR #41](https://github.com/GBrooks1970/mobile-forex-automation/pull/41)
+    and closing this item after acceptance. The merged tree at `611c356`
+    matched the reviewed tree at `5f369cc`.
+  - Clean installed and lock-only audits reported zero full and production
+    findings. Windows and Ubuntu passed 98 unit tests and 31 browser
+    executions. All three [main CI jobs](https://github.com/GBrooks1970/mobile-forex-automation/actions/runs/48740553408)
+    passed.
+  - Pages deployed the merged revision. Chromium and WebKit each reached
+    the trading screen with a synthetic profile and a £10,000.00 balance.
+    Both received the exact index, JavaScript and CSS from the hosted artefact.
+  - The [delivery record](../implementation-logs/2026-12-11_mobile-forex-dependency-delivery.md)
+    contains the commands, platform results and deployment evidence.
+    MF-MAINT-01 closed on 11 December 2026.
