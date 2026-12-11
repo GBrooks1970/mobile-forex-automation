@@ -6,8 +6,8 @@
 
 # Mobile Forex Automation — Backlog
 
-**Version:** 18 — dependency maintenance open. Phase 7 remains complete.
-**Last Updated:** 2026-12-10
+**Version:** 19 — MF-MAINT-01 delivered on main.
+**Last Updated:** 2026-12-11
 **Based on:** `docs/design-document.md` v0.8 and the Mobile Forex Trading App PRS in
 `project-specs/`. Approach fixed by `docs/adr/ADR-0001-approach.md` (web + Playwright emulation);
 state lifetime fixed by `docs/adr/ADR-0002-profile-only-persistence.md`.
@@ -26,21 +26,19 @@ merged and verified.
 
 ## Active maintenance
 
+Open items: **0**. See [completed maintenance](#completed-maintenance).
+
+## Completed maintenance
+
 ### MF-MAINT-01 · Restore the dependency audit
 
-  - **In progress.** The [approved repair](implementation-plans/2026-12-10_mf-maint-01-dependency-repair.md)
-    covers the npm lock and supporting records. All seven product phases remain closed.
-  - **High priority, 26 of 30.** Value 9 for removing critical development tooling risk,
-    blocking 10 because the audit gates deployment and enablement 7 for a bounded
-    lock refresh with cross-platform checks. These scores are planning judgements.
-  - **Baseline.** The 10 December full audit found one critical, three high and
-    eleven moderate entries. Production returned zero. Phase 7 added the Pages
-    base-path check after the previous count. Preserve all 98 unit tests and
-    31 browser executions.
-  - **Review evidence.** The [implementation log](implementation-logs/2026-12-10_mobile-forex-dependency-repair.md)
-    records zero local findings and unchanged tests. The owner retains the merge decision.
-  - **Closure.** Require clean audits, unchanged behaviour, owner integration,
-    passing main verification and a smoke check of the matching Pages deployment.
+  - **Closed 11 December 2026.** The [approved repair](implementation-plans/2026-12-10_mf-maint-01-dependency-repair.md#outcome)
+    reached main in [PR #41](https://github.com/GBrooks1970/mobile-forex-automation/pull/41)
+    at `611c356`. The full audit fell from 15 affected entries to zero.
+    The production audit returned zero.
+  - **Acceptance.** Main CI passed. Pages deployed the merge and both
+    browser engines completed the live synthetic login. See the
+    [delivery record](implementation-logs/2026-12-11_mobile-forex-dependency-delivery.md).
 
 ## Delivery History (completed roadmap)
 
@@ -239,8 +237,8 @@ below retain the delivery history; there is no outstanding roadmap work.
 ## Risk Summary
 | Priority | Count | Status |
 |---|---|---|
-| **Total Outstanding** | 1 | MF-MAINT-01 in progress |
-| Resolved | 14 (MF-01…MF-14) + 6 (TRIAGE-01…06) + 10 (CODEX-01…10) + 5 (GEMINI-01…05) | Delivery history plus completed review remediation |
+| **Total Outstanding** | 0 | All planned maintenance delivered |
+| Resolved | 14 (MF-01…MF-14) + 6 (TRIAGE-01…06) + 10 (CODEX-01…10) + 5 (GEMINI-01…05) + 1 (MF-MAINT-01) | Roadmap, review remediation and dependency maintenance |
 
 ---
 
