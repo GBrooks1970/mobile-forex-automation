@@ -37,6 +37,45 @@ emulation, "A now, native later"),
 (profile persistence and trading-state reset), and [`docs/backlog.md`](docs/backlog.md) (current maintenance,
 roadmap and review history).
 
+## Development Workflow
+
+  - **What is authoritative now?** Start with the [backlog](docs/backlog.md).
+    All seven product phases and MF-MAINT-01 are closed. For scope and
+    behaviour read the [design](docs/design-document.md), the
+    [emulation decision](docs/adr/ADR-0001-approach.md) and the
+    [profile persistence decision](docs/adr/ADR-0002-profile-only-persistence.md).
+    The [plan index](docs/implementation-plans/_index.md) lists current
+    decisions. Use the [latest maintenance handover](docs/implementation-logs/2026-12-11_mobile-forex-dependency-delivery.md)
+    for the verified baseline.
+  - **Does the change need a plan?** For an investigation, planning, a factual
+    update, a correction that preserves meaning, a log or a handover, record
+    the exemption and its reason. For substantive work, including changes to behaviour, scope or policy,
+    write the full proposal using the [plan template](docs/templates/implementation-plan.template.md).
+    Add it to the index, present that version and wait for explicit owner approval.
+  - **May work start or continue?** Record the approved version, scope,
+    owner, date and merge authority. Commit the plan and index first.
+    Check the latest decision before starting, resuming, each loop and
+    delegation. If authority is missing, stale, withdrawn or conflicting,
+    stop and record the decision needed. For a material change, keep the
+    earlier plan, link both versions and obtain fresh approval.
+  - **What proves delivery?** Follow the [commands](#commands) and
+    [CI workflow](.github/workflows/ci.yml) on Node 24. Run the high-threshold
+    audit and the full verification suite. Check server ownership on port 4173,
+    P&L, desktop Chromium, Pixel 7 Chromium and iPhone 14 WebKit emulation.
+    Build with `VITE_BASE_PATH=/mobile-forex-automation/` and check the asset
+    URLs. Inspect PR checks and expected skips. The owner decides each merge.
+    On main, verify CI, the deployed revision, live assets and synthetic login.
+    Withdraw a failing draft or propose a reviewed revert and repeat the checks.
+  - **What remains?** Append results, limitations and open decisions to the
+    plan's Outcome. Update its index row and link the [implementation logs](docs/implementation-logs/).
+    Record the integrated commit and verified deployment before dating delivery.
+    The maintainer can supply private decision wording. Publish a role summary.
+
+Track `approved` and `delivered` independently. Each moves from `pending`
+to `in-progress` and then a quoted UTC date. Stop on `blocked`, `deferred`,
+`rejected`, `cancelled` or `superseded`. Preserve earned dates and record
+the reason. See the [workflow adoption plan](docs/implementation-plans/2026-12-11_lifecycle-p7-b3-workflow.md).
+
 ## Approach
 
 Approach **A** (web + Playwright mobile emulation) — proportionate and CI-clean (headless in GitHub
@@ -70,8 +109,9 @@ toolchain also supports Node 22 from 22.13 onwards, and Node 24+; CI uses Node 2
 baseline.
 
 ```bash
-npm install
-npx playwright install chromium   # once, for the e2e lane
+npm ci
+npm audit --audit-level=high
+npx playwright install chromium webkit   # once, for all browser projects
 npm run dev      # SUT dev server
 npm run verify   # typecheck + lint + server-ownership probe + unit + built-app e2e
 ```
