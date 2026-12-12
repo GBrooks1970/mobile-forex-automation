@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-11T08:19Z
+updated: 2026-12-12T13:51Z
 project: mobile-forex-automation
 type: implementation-plan
 item: LIFECYCLE-P7-B3
-status: in-progress
+status: implemented
 approved: "2026-12-10"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-12"
+delivered-by: Codex under owner authority
+pull-request: https://github.com/GBrooks1970/mobile-forex-automation/pull/43
+merge-commit: a1b7075317896ae8cd4b5f0039030aa873a984ec
 local-edition-created: 2026-12-11T08:18Z
 language: en-GB
 ---
@@ -97,3 +100,40 @@ workflow questions. The template is usable from the plan directory.
 The existing MF-MAINT-01 index row retains its recorded delivery.
 Review the project checks on the draft. Delivery requires the owner's
 merge decision and acceptance on the integrated revision.
+
+### 12 December 2026 · Delivered on main
+
+The owner merged [PR 43](https://github.com/GBrooks1970/mobile-forex-automation/pull/43)
+at 13:47:09 UTC. The [merged revision](https://github.com/GBrooks1970/mobile-forex-automation/commit/a1b7075317896ae8cd4b5f0039030aa873a984ec)
+has the same tree as the reviewed head `e693d5b`. Contributors can now
+follow the [development workflow](../../README.md#development-workflow)
+from a standalone checkout.
+
+  - **Navigation.** All 31 local references resolved with the correct case
+    and anchors. Removing the workflow heading and breaking the index link
+    each failed validation. Restoring them passed. The existing maintenance
+    entry retained its delivery date and evidence.
+  - **Approval rehearsal.** Disposable proposals exercised approval and
+    supersession. Breaking the reverse link failed the check. Across start,
+    resume, loop and delegation, 20 simulated holds and four authorised
+    controls behaved as expected. This exercise tested the documented
+    decisions using fixtures.
+  - **Windows.** A clean export used Node 24.21.0 and npm 11.19.1.
+    `npm ci`, the high-threshold audit and installation of the locked
+    browsers passed. The audit reported zero findings. `npm run verify`
+    passed in 22.735 s, including the ownership probe, 98 unit tests in
+    12 files and 31 browser executions. The subpath build passed.
+    All 98 tracked inputs matched the export after the run.
+  - **Ubuntu and Pages.** All three jobs in the [main run](https://github.com/GBrooks1970/mobile-forex-automation/actions/runs/48981625831)
+    passed. Node 24.22.3 reported zero findings and the same test counts.
+    CI skipped the failure-only report. The Pages job uploaded artefact
+    `16620170439`. [Deployment 8496323355](https://github.com/GBrooks1970/mobile-forex-automation/actions/runs/48981625831/job/150655989851)
+    published `a1b7075` at 13:48:50 UTC.
+  - **Live acceptance.** At 13:50 UTC, Pixel 7 Chromium and iPhone 14
+    WebKit emulations each completed a synthetic login and displayed the
+    expected profile and £10,000.00 balance. In both contexts the live
+    HTML, JavaScript and CSS returned HTTP 200 and matched the uploaded
+    files by SHA-256.
+
+The project adoption is complete. Use the [plan index](_index.md) for the
+next owner decision and the [backlog](../backlog.md) for product scope.
