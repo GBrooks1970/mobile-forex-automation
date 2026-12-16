@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-14T21:40Z
-updated: 2026-12-16T18:25Z
+updated: 2026-12-16T18:26Z
 project: mobile-forex-automation
 type: implementation-plan
 item: MF-MAINT-02
-status: approved
+status: in-progress
 approved: "2026-12-16"
 approved-by: Gary Brooks
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
