@@ -8,7 +8,7 @@
 
 **Version:** 20 — MF-MAINT-02 opened (approved under XPS-01 v1); LIFECYCLE-P7-B3 delivery recorded.
 **Last Updated:** 2026-12-16
-**Based on:** `docs/design-document.md` v0.8 and the Mobile Forex Trading App PRS in
+**Based on:** `docs/design-document.md` v0.9 and the Mobile Forex Trading App PRS in
 `project-specs/`. Approach fixed by `docs/adr/ADR-0001-approach.md` (web + Playwright emulation);
 state lifetime fixed by `docs/adr/ADR-0002-profile-only-persistence.md`.
 
