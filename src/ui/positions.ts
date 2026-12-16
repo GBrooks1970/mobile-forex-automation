@@ -6,19 +6,23 @@ import type { Feed } from '../core/feed.js';
 import { formatGbpPence, formatLots2, formatPricePts } from '../core/format.js';
 import type { Portfolio } from '../app/portfolio.js';
 import type { OpenTrade } from '../core/types.js';
+import { escapeHtml } from './escapeHtml.js';
 
 function rowHtml(trade: OpenTrade, floatingPence: number): string {
   const pnlClass = floatingPence > 0 ? 'pnl-up' : floatingPence < 0 ? 'pnl-down' : '';
+  const id = escapeHtml(trade.tradeId);
+  const pair = escapeHtml(trade.currencyPair);
+  const dir = escapeHtml(trade.tradeDirection);
   return `
-    <tr data-testid="position-${trade.tradeId}" data-trade-id="${trade.tradeId}"
-        data-pair="${trade.currencyPair}" data-direction="${trade.tradeDirection}">
-      <td>${trade.currencyPair}</td>
-      <td>${trade.tradeDirection}</td>
-      <td>${formatLots2(trade.volumeLots2)}</td>
-      <td data-testid="position-entry-${trade.tradeId}">${formatPricePts(trade.currencyPair, trade.entryPricePts)}</td>
-      <td data-testid="position-price-${trade.tradeId}">${formatPricePts(trade.currencyPair, trade.currentPricePts)}</td>
-      <td class="pnl ${pnlClass}" data-testid="position-pnl-${trade.tradeId}">${formatGbpPence(floatingPence)}</td>
-      <td><button type="button" class="close-btn" data-testid="position-close-${trade.tradeId}" data-close="${trade.tradeId}" aria-label="Close position ${trade.tradeId} for ${trade.currencyPair}">Close</button></td>
+    <tr data-testid="position-${id}" data-trade-id="${id}"
+        data-pair="${pair}" data-direction="${dir}">
+      <td data-label="Pair">${pair}</td>
+      <td data-label="Side">${dir}</td>
+      <td data-label="Lots">${formatLots2(trade.volumeLots2)}</td>
+      <td data-label="Entry" data-testid="position-entry-${id}">${formatPricePts(trade.currencyPair, trade.entryPricePts)}</td>
+      <td data-label="Price" data-testid="position-price-${id}">${formatPricePts(trade.currencyPair, trade.currentPricePts)}</td>
+      <td data-label="P&amp;L" class="pnl ${pnlClass}" data-testid="position-pnl-${id}">${formatGbpPence(floatingPence)}</td>
+      <td data-label="Action" class="position-actions"><button type="button" class="close-btn" data-testid="position-close-${id}" data-close="${id}" aria-label="Close position ${id} for ${pair}">Close</button></td>
     </tr>`;
 }
 
@@ -34,13 +38,15 @@ export function renderPositions(portfolio: Portfolio, feed: Feed): string {
   return `
     <section class="pane positions-pane" aria-labelledby="positions-heading">
       <h2 id="positions-heading">Open positions</h2>
-      <table class="positions" data-testid="positions">
-        <thead><tr>
-          <th scope="col">Pair</th><th scope="col">Side</th><th scope="col">Lots</th>
-          <th scope="col">Entry</th><th scope="col">Price</th><th scope="col">P&amp;L</th><th scope="col"></th>
-        </tr></thead>
-        <tbody>${body}</tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="positions" data-testid="positions">
+          <thead><tr>
+            <th scope="col">Pair</th><th scope="col">Side</th><th scope="col">Lots</th>
+            <th scope="col">Entry</th><th scope="col">Price</th><th scope="col">P&amp;L</th><th scope="col"><span class="sr-only">Actions</span></th>
+          </tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
     </section>`;
 }
 

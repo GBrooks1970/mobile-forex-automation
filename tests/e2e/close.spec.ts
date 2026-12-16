@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { commissionPence, grossPnlGbpPence } from '../../src/core/pnl.js';
+import { login } from '../support/login.js';
 import { parsePricePts, gbp } from '../support/prices.js';
 
 // FR-4 (MF-07): close a position -> realised net P&L -> immutable history row
@@ -7,19 +8,12 @@ import { parsePricePts, gbp } from '../support/prices.js';
 
 const SEED = 5150;
 
-async function login(page: Page): Promise<void> {
-  await page.goto(`/?seed=${SEED}`);
-  await page.getByTestId('login-email').fill('ada@example.com');
-  await page.getByTestId('login-password').fill('pw');
-  await page.getByTestId('login-submit').click();
-  await expect(page.getByTestId('trading-shell')).toBeVisible();
-}
-
 test('closing a position realises net P&L, writes history, and moves the balance exactly', async ({
   page,
 }) => {
-  await login(page);
+  await login(page, { seed: SEED });
   await expect(page.getByTestId('account-balance')).toHaveText('£10,000.00');
+  await expect(page.getByTestId('account-equity')).toHaveText('£10,000.00');
 
   await page.getByTestId('order-pair').selectOption('GBP/USD');
   await page.getByTestId('order-volume').fill('0.10'); // lots2 = 10
@@ -51,10 +45,11 @@ test('closing a position realises net P&L, writes history, and moves the balance
 
   await expect(page.getByTestId(`history-pnl-${tradeId}`)).toHaveText(gbp(net));
   await expect(page.getByTestId('account-balance')).toHaveText(gbp(1_000_000 + net));
+  await expect(page.getByTestId('account-equity')).toHaveText(gbp(1_000_000 + net));
 });
 
 test('the closed trade is recorded in history tagged MANUAL', async ({ page }) => {
-  await login(page);
+  await login(page, { seed: SEED });
   await page.getByTestId('order-volume').fill('0.10');
   await page.getByTestId('order-buy').click();
   const tradeId = await page

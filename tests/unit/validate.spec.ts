@@ -64,6 +64,20 @@ describe('validateOpen (PRS integrity rules)', () => {
     expect(rules(validateOpen({ ...sell, takeProfitPts: 125_800 }))).toContain('tp-side');
     expect(rules(validateOpen({ ...sell, stopLossPts: 124_000 }))).toContain('sl-side');
   });
+
+  it('rejects negative, fractional, NaN, and unsafe-integer entry, SL, and TP prices', () => {
+    expect(rules(validateOpen({ ...validBuy, entryPricePts: Number.NaN }))).toContain(
+      'entry-positive',
+    );
+    expect(
+      rules(validateOpen({ ...validBuy, entryPricePts: Number.MAX_SAFE_INTEGER + 1 })),
+    ).toContain('entry-positive');
+    expect(
+      rules(validateOpen({ ...validBuy, stopLossPts: -100, takeProfitPts: Number.NaN })),
+    ).toEqual(['sl-positive', 'tp-positive']);
+    expect(rules(validateOpen({ ...validBuy, stopLossPts: 124_500.5 }))).toContain('sl-positive');
+    expect(rules(validateOpen({ ...validBuy, takeProfitPts: -50 }))).toContain('tp-positive');
+  });
 });
 
 describe('validateClose', () => {
@@ -77,7 +91,24 @@ describe('validateClose', () => {
     );
   });
 
-  it('rejects a non-positive exit price', () => {
+  it('rejects non-finite, fractional, or unsafe-integer timestamps', () => {
+    expect(rules(validateClose({ openedAtMs: 1_000 }, 125_100, Number.NaN))).toContain(
+      'timestamp-safe-integer',
+    );
+    expect(rules(validateClose({ openedAtMs: 1_000 }, 125_100, Number.POSITIVE_INFINITY))).toContain(
+      'timestamp-safe-integer',
+    );
+    expect(rules(validateClose({ openedAtMs: Number.NaN }, 125_100, 2_000))).toContain(
+      'timestamp-safe-integer',
+    );
+  });
+
+  it('rejects a non-positive or non-safe-integer exit price', () => {
     expect(rules(validateClose({ openedAtMs: 0 }, 0, 1))).toContain('exit-positive');
+    expect(rules(validateClose({ openedAtMs: 0 }, -10, 1))).toContain('exit-positive');
+    expect(rules(validateClose({ openedAtMs: 0 }, Number.NaN, 1))).toContain('exit-positive');
+    expect(rules(validateClose({ openedAtMs: 0 }, Number.MAX_SAFE_INTEGER + 1, 1))).toContain(
+      'exit-positive',
+    );
   });
 });

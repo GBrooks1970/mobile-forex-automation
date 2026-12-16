@@ -6,9 +6,9 @@
 
 # Mobile Forex Automation — Backlog
 
-**Version:** 19 — MF-MAINT-01 delivered on main.
-**Last Updated:** 2026-12-11
-**Based on:** `docs/design-document.md` v0.8 and the Mobile Forex Trading App PRS in
+**Version:** 20 — MF-MAINT-02 opened (approved under XPS-01 v1); LIFECYCLE-P7-B3 delivery recorded.
+**Last Updated:** 2026-12-16
+**Based on:** `docs/design-document.md` v0.9 and the Mobile Forex Trading App PRS in
 `project-specs/`. Approach fixed by `docs/adr/ADR-0001-approach.md` (web + Playwright emulation);
 state lifetime fixed by `docs/adr/ADR-0002-profile-only-persistence.md`.
 
@@ -26,9 +26,28 @@ merged and verified.
 
 ## Active maintenance
 
-Open items: **0**. See [completed maintenance](#completed-maintenance).
+Open items: **1** (`MF-MAINT-02`). See [completed maintenance](#completed-maintenance).
+
+### MF-MAINT-02 · Review remediation, mobile UI repair, and CI hardening
+
+  - **Approved 16 December 2026 (open).** Scoped under portfolio umbrella plan `XPS-01 v1` (Tranche 1)
+    to remediate all eight findings (`R-1` to `R-8`) from the merged
+    [Antigravity Gemini 4 v1 code review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T1508Z/01_EXECUTIVE_SUMMARY.md),
+    add the weekly scheduled `dependency-audit.yml` workflow (`XPS-01` D6), add `@axe-core/playwright`
+    accessibility gating (`Q-2(a)`), and reconcile maintained documentation.
+  - **Plan.** See the [approved plan](implementation-plans/2026-12-14_mf-maint-02-review-remediation-and-hardening.md).
+    Owner retains explicit merge authority; branch `maint/mf-maint-02-review-remediation`.
 
 ## Completed maintenance
+
+### LIFECYCLE-P7-B3 · Mobile Forex development workflow
+
+  - **Closed 12 December 2026.** The [approved workflow plan](implementation-plans/2026-12-11_lifecycle-p7-b3-workflow.md#outcome)
+    reached main in [PR #43](https://github.com/GBrooks1970/mobile-forex-automation/pull/43)
+    at `a1b7075` (delivery evidence recorded in [PR #44](https://github.com/GBrooks1970/mobile-forex-automation/pull/44) at `650f7e4`).
+  - **Acceptance.** Added the standalone `README.md#development-workflow` guide and
+    `docs/templates/implementation-plan.template.md`; main CI passed (`verify -> pages -> deploy`),
+    and live Pixel 7 Chromium and iPhone 14 WebKit checks matched the deployed Pages artefact.
 
 ### MF-MAINT-01 · Restore the dependency audit
 
@@ -237,8 +256,8 @@ below retain the delivery history; there is no outstanding roadmap work.
 ## Risk Summary
 | Priority | Count | Status |
 |---|---|---|
-| **Total Outstanding** | 0 | All planned maintenance delivered |
-| Resolved | 14 (MF-01…MF-14) + 6 (TRIAGE-01…06) + 10 (CODEX-01…10) + 5 (GEMINI-01…05) + 1 (MF-MAINT-01) | Roadmap, review remediation and dependency maintenance |
+| **Total Outstanding** | 1 | `MF-MAINT-02` approved and open under `XPS-01 v1` |
+| Resolved | 14 (MF-01…MF-14) + 6 (TRIAGE-01…06) + 10 (CODEX-01…10) + 5 (GEMINI-01…05) + 1 (MF-MAINT-01) + 1 (LIFECYCLE-P7-B3) | Roadmap, review remediation, dependency maintenance, and workflow adoption |
 
 ---
 

@@ -11,7 +11,10 @@ const playwrightCli = fileURLToPath(
   new URL('../node_modules/@playwright/test/cli.js', import.meta.url),
 );
 const unrelatedServer = createServer((_request, response) => {
-  response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  response.writeHead(200, {
+    'Content-Type': 'text/html; charset=utf-8',
+    Connection: 'close',
+  });
   response.end('<!doctype html><title>unrelated responder</title>');
 });
 
@@ -69,6 +72,7 @@ try {
 
   log('Server-ownership probe passed: canonical Playwright refused port 4173 reuse.');
 } finally {
+  unrelatedServer.closeAllConnections();
   await new Promise((resolve, reject) => {
     unrelatedServer.close(error => (error ? reject(error) : resolve()));
   });

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { appName, appVersion } from '../../src/meta.js';
 
-// MF-01 placeholder: proves the Vitest lane is wired end-to-end against a real
-// module. The substantive unit suite (P&L core vs the PRS oracle) lands in MF-09.
+// Verifies exposed application metadata stays aligned with package.json.
 describe('app metadata', () => {
   it('names the application', () => {
     expect(appName).toBe('Forex Demo');

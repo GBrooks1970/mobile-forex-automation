@@ -12,6 +12,7 @@ export interface Profile {
 export const SEED_BALANCE_PENCE = 1_000_000; // £10,000.00
 
 const STORAGE_KEY = 'mfx.profile.v1';
+const USER_ID_PATTERN = /^demo-[0-9a-f]{8}$/;
 
 export interface CredentialProblem {
   field: 'email' | 'password';
@@ -60,11 +61,20 @@ export interface KeyValueStore {
 }
 
 export function saveProfile(store: KeyValueStore, profile: Profile): void {
-  store.setItem(STORAGE_KEY, JSON.stringify(profile));
+  try {
+    store.setItem(STORAGE_KEY, JSON.stringify(profile));
+  } catch {
+    // Restricted storage environments degrade cleanly to in-memory session state.
+  }
 }
 
 export function loadProfile(store: KeyValueStore): Profile | null {
-  const raw = store.getItem(STORAGE_KEY);
+  let raw: string | null;
+  try {
+    raw = store.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
   if (raw === null) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -72,8 +82,10 @@ export function loadProfile(store: KeyValueStore): Profile | null {
       typeof parsed === 'object' &&
       parsed !== null &&
       typeof (parsed as Profile).userId === 'string' &&
+      USER_ID_PATTERN.test((parsed as Profile).userId) &&
       typeof (parsed as Profile).email === 'string' &&
-      Number.isInteger((parsed as Profile).balancePence)
+      Number.isSafeInteger((parsed as Profile).balancePence) &&
+      (parsed as Profile).balancePence > 0
     ) {
       return parsed as Profile;
     }
@@ -84,5 +96,9 @@ export function loadProfile(store: KeyValueStore): Profile | null {
 }
 
 export function clearProfile(store: KeyValueStore): void {
-  store.removeItem(STORAGE_KEY);
+  try {
+    store.removeItem(STORAGE_KEY);
+  } catch {
+    // Restricted storage environments degrade cleanly.
+  }
 }

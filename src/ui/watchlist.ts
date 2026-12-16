@@ -4,7 +4,7 @@
 
 import type { Feed, Tick } from '../core/feed.js';
 import { formatPricePts } from '../core/format.js';
-import { MVP_PAIRS, type CurrencyPair } from '../core/types.js';
+import { MVP_PAIRS } from '../core/types.js';
 
 export function renderWatchlist(feed: Feed): string {
   const rows = MVP_PAIRS.map((pair) => {
@@ -12,7 +12,7 @@ export function renderWatchlist(feed: Feed): string {
     return `
       <tr data-testid="watch-row-${pair}" data-pair="${pair}" data-seq="0" data-direction="flat">
         <th scope="row" class="pair-name">${pair}</th>
-        <td class="pair-price" data-testid="watch-price-${pair}" aria-live="polite" aria-atomic="true">${price}</td>
+        <td class="pair-price" data-testid="watch-price-${pair}">${price}</td>
       </tr>`;
   }).join('');
 
@@ -39,8 +39,4 @@ export function applyTicks(root: ParentNode, ticks: readonly Tick[]): void {
     const cell = row.querySelector<HTMLElement>(`[data-testid="watch-price-${tick.pair}"]`);
     if (cell) cell.textContent = formatPricePts(tick.pair, tick.pricePts);
   }
-}
-
-export function watchRowTestId(pair: CurrencyPair): string {
-  return `watch-row-${pair}`;
 }

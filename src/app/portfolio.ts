@@ -136,6 +136,7 @@ export class Portfolio {
       volumeLots2: trade.volumeLots2,
       entryPricePts: trade.entryPricePts,
       exitPricePts,
+      conversionRatePts: gbpQuoteRatePts,
       closeReason: 'MANUAL',
       grossPnlPence,
       netPnlPence,

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   commissionPence,
+  defaultSwapRatePoints,
+  defaultSwapRateTenths,
   grossPnlGbpPence,
   grossPnlQuoteCents,
   netPnlGbpPence,
@@ -65,8 +67,20 @@ describe('quote -> GBP conversion', () => {
     expect(quoteCentsToGbpPence(-3, 200_000)).toBe(-2);
   });
 
-  it('rejects a non-positive rate', () => {
+  it('supports explicit 3-decimal JPY conversion scales (e.g. GBP/JPY)', () => {
+    // 100,000 sen (¥1,000.00) at GBP/JPY 193.750 (193_750 pts, rateDecimals=3) => £5.16129... => 516p.
+    expect(quoteCentsToGbpPence(100_000, 193_750, 3)).toBe(516);
+    expect(quoteCentsToGbpPence(-100_000, 193_750, 3)).toBe(-516);
+    expect(grossPnlGbpPence('USD/JPY', 'BUY', 10, 155_000, 155_100, 193_750, 3)).toBe(516);
+  });
+
+  it('rejects a non-positive, non-finite rate or invalid rateDecimals', () => {
     expect(() => quoteCentsToGbpPence(100, 0)).toThrow();
+    expect(() => quoteCentsToGbpPence(100, -125_000)).toThrow();
+    expect(() => quoteCentsToGbpPence(100, Number.NaN)).toThrow();
+    expect(() => quoteCentsToGbpPence(100, Number.POSITIVE_INFINITY)).toThrow();
+    expect(() => quoteCentsToGbpPence(100, 125_000, -1)).toThrow();
+    expect(() => quoteCentsToGbpPence(100, 125_000, 2.5)).toThrow();
   });
 });
 
@@ -83,9 +97,28 @@ describe('swap', () => {
   });
 
   it('debits BUY and credits SELL per the PRS default rates', () => {
+    expect(defaultSwapRateTenths('BUY')).toBe(-5);
+    expect(defaultSwapRateTenths('SELL')).toBe(1);
+    expect(defaultSwapRatePoints('BUY')).toBe(-0.5);
+    expect(defaultSwapRatePoints('SELL')).toBe(0.1);
     // 0.50 lots, 1 night, non-JPY: perDay = lots2 x rate cents.
     expect(swapQuoteCents('GBP/USD', 'BUY', 50, 1, false)).toBe(-25); // 50 x -0.5
     expect(swapQuoteCents('GBP/USD', 'SELL', 50, 1, false)).toBe(5); //  50 x  0.1
+  });
+
+  it('rounds odd-lot swaps symmetrically half-away-from-zero without -0 artefacts', () => {
+    const oneLot2Buy = swapQuoteCents('GBP/USD', 'BUY', 1, 1, false);
+    expect(oneLot2Buy).toBe(-1); // -0.5 rounds away from zero to -1 (never -0)
+    expect(Object.is(oneLot2Buy, -0)).toBe(false);
+
+    const fiveLots2Buy = swapQuoteCents('GBP/USD', 'BUY', 5, 1, false);
+    const fiveLots2Sell = swapQuoteCents('GBP/USD', 'SELL', 5, 1, false);
+    expect(fiveLots2Buy).toBe(-3); // -2.5 -> -3
+    expect(fiveLots2Sell).toBe(1); // +0.5 -> +1
+
+    const oneLot2Sell = swapQuoteCents('GBP/USD', 'SELL', 1, 1, false);
+    expect(oneLot2Sell).toBe(0); // +0.1 -> 0
+    expect(Object.is(oneLot2Sell, -0)).toBe(false);
   });
 
   it('rejects negative nights', () => {
@@ -109,6 +142,24 @@ describe('netPnlGbpPence (gross - commission +/- swap)', () => {
     expect(result.commissionPence).toBe(250); //  £2.50
     expect(result.swapPence).toBe(-20); // -25 quote cents / 1.25620 -> -19.9 -> -20
     expect(result.netPnlPence).toBe(24_678 - 250 - 20); // £244.08
+  });
+
+  it('threads explicit rateDecimals through gross and swap conversion', () => {
+    const result = netPnlGbpPence({
+      pair: 'USD/JPY',
+      direction: 'BUY',
+      volumeLots2: 10,
+      entryPricePts: 155_000,
+      exitPricePts: 155_100,
+      gbpQuoteRatePts: 193_750,
+      rateDecimals: 3,
+      nightsHeld: 1,
+      crossedWednesday: false,
+    });
+    expect(result.grossPnlPence).toBe(516); // ¥1,000 / 193.750 => 516p
+    expect(result.commissionPence).toBe(50);
+    expect(result.swapPence).toBe(-3); // -500 sen / 193.750 => -2.58p -> -3p
+    expect(result.netPnlPence).toBe(516 - 50 - 3);
   });
 });
 
