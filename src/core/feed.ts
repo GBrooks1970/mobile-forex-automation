@@ -117,10 +117,13 @@ export function createFeed(seed: number): Feed {
     },
 
     gbpQuoteRatePts(pair) {
-      // MVP simplification (documented in the design doc §5.3): convert all
-      // non-GBP quote currencies via the live GBP/USD price. Exact for USD
-      // quotes; an approximation for JPY/CAD quotes acceptable for a demo SUT.
-      void isJpyQuoted(pair); // reserved for a future per-quote refinement
+      // MVP simplification (documented in docs/design-document.md §5.3, owner
+      // decision Q-1(a)): convert all non-GBP quote currencies via the live
+      // 5-decimal GBP/USD price (rateDecimals = 5). Exact for USD quotes;
+      // overstates USD/JPY GBP P&L by ~155x vs a live GBP/JPY cross-rate
+      // (acceptable for a demo SUT; quoteCentsToGbpPence accepts explicit
+      // rateDecimals for 3-decimal JPY conversion rates if upgraded later).
+      void isJpyQuoted(pair);
       return state('GBP/USD').pricePts;
     },
   };

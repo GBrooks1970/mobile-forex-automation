@@ -18,7 +18,11 @@ export interface OpenOrderInput {
   takeProfitPts: number | null;
 }
 
-/** PRS rules for opening: pair known; volume > 0; SL/TP on the correct side. */
+function isPositiveSafeInt(value: number): boolean {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
+/** PRS rules for opening: pair known; volume > 0; positive safe-integer prices; SL/TP on the correct side. */
 export function validateOpen(input: OpenOrderInput): Violation[] {
   const violations: Violation[] = [];
 
@@ -46,7 +50,8 @@ export function validateOpen(input: OpenOrderInput): Violation[] {
     });
   }
 
-  if (!Number.isInteger(input.entryPricePts) || input.entryPricePts <= 0) {
+  const entryValid = isPositiveSafeInt(input.entryPricePts);
+  if (!entryValid) {
     violations.push({
       rule: 'entry-positive',
       message: 'entry_price must be a positive price',
@@ -54,26 +59,44 @@ export function validateOpen(input: OpenOrderInput): Violation[] {
   }
 
   const { tradeDirection: dir, entryPricePts: entry, stopLossPts: sl, takeProfitPts: tp } = input;
-  if (dir === 'BUY') {
-    if (tp !== null && tp <= entry) {
-      violations.push({ rule: 'tp-side', message: 'BUY: take_profit must be greater than entry_price' });
-    }
-    if (sl !== null && sl >= entry) {
-      violations.push({ rule: 'sl-side', message: 'BUY: stop_loss must be less than entry_price' });
-    }
-  } else {
-    if (tp !== null && tp >= entry) {
-      violations.push({ rule: 'tp-side', message: 'SELL: take_profit must be less than entry_price' });
-    }
-    if (sl !== null && sl <= entry) {
-      violations.push({ rule: 'sl-side', message: 'SELL: stop_loss must be greater than entry_price' });
+  const slValid = sl === null || isPositiveSafeInt(sl);
+  if (!slValid) {
+    violations.push({
+      rule: 'sl-positive',
+      message: 'stop_loss must be a positive price',
+    });
+  }
+
+  const tpValid = tp === null || isPositiveSafeInt(tp);
+  if (!tpValid) {
+    violations.push({
+      rule: 'tp-positive',
+      message: 'take_profit must be a positive price',
+    });
+  }
+
+  if (entryValid) {
+    if (dir === 'BUY') {
+      if (tp !== null && tpValid && tp <= entry) {
+        violations.push({ rule: 'tp-side', message: 'BUY: take_profit must be greater than entry_price' });
+      }
+      if (sl !== null && slValid && sl >= entry) {
+        violations.push({ rule: 'sl-side', message: 'BUY: stop_loss must be less than entry_price' });
+      }
+    } else {
+      if (tp !== null && tpValid && tp >= entry) {
+        violations.push({ rule: 'tp-side', message: 'SELL: take_profit must be less than entry_price' });
+      }
+      if (sl !== null && slValid && sl <= entry) {
+        violations.push({ rule: 'sl-side', message: 'SELL: stop_loss must be greater than entry_price' });
+      }
     }
   }
 
   return violations;
 }
 
-/** PRS rules for closing: exit sane; closed_at >= opened_at. */
+/** PRS rules for closing: exit positive safe integer; finite safe-integer timestamps with closed_at >= opened_at. */
 export function validateClose(
   trade: Pick<OpenTrade, 'openedAtMs'>,
   exitPricePts: number,
@@ -81,11 +104,16 @@ export function validateClose(
 ): Violation[] {
   const violations: Violation[] = [];
 
-  if (!Number.isInteger(exitPricePts) || exitPricePts <= 0) {
+  if (!isPositiveSafeInt(exitPricePts)) {
     violations.push({ rule: 'exit-positive', message: 'exit_price must be a positive price' });
   }
 
-  if (closedAtMs < trade.openedAtMs) {
+  if (!Number.isSafeInteger(trade.openedAtMs) || !Number.isSafeInteger(closedAtMs)) {
+    violations.push({
+      rule: 'timestamp-safe-integer',
+      message: 'opened_at and closed_at must be finite integer timestamps',
+    });
+  } else if (closedAtMs < trade.openedAtMs) {
     violations.push({
       rule: 'closed-after-opened',
       message: 'closed_at must be at or after opened_at',

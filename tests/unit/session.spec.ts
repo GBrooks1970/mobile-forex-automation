@@ -71,4 +71,40 @@ describe('profile persistence (injected store)', () => {
     store.setItem('mfx.profile.v1', JSON.stringify({ nonsense: true }));
     expect(loadProfile(store)).toBeNull();
   });
+
+  it('rejects tampered userId formats and invalid balancePence values', () => {
+    const store = fakeStore();
+    for (const badUserId of ['"><img src=x>', 'demo-1234', 'demo-ABCDEF12', 'user-deadbeef']) {
+      store.setItem(
+        'mfx.profile.v1',
+        JSON.stringify({ userId: badUserId, email: 'ada@example.com', balancePence: 1_000_000 }),
+      );
+      expect(loadProfile(store)).toBeNull();
+    }
+    for (const badBalance of [0, -100, 12.5, Number.MAX_SAFE_INTEGER + 1]) {
+      store.setItem(
+        'mfx.profile.v1',
+        JSON.stringify({ userId: 'demo-deadbeef', email: 'ada@example.com', balancePence: badBalance }),
+      );
+      expect(loadProfile(store)).toBeNull();
+    }
+  });
+
+  it('degrades cleanly without throwing when the underlying storage throws', () => {
+    const throwingStore: KeyValueStore = {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+    const profile = createProfile('ada@example.com');
+    expect(() => saveProfile(throwingStore, profile)).not.toThrow();
+    expect(loadProfile(throwingStore)).toBeNull();
+    expect(() => clearProfile(throwingStore)).not.toThrow();
+  });
 });

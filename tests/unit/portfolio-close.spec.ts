@@ -23,6 +23,7 @@ describe('Portfolio.close (FR-4)', () => {
     expect(outcome.row.commissionPence).toBe(250);
     expect(outcome.row.swapPence).toBe(0);
     expect(outcome.row.netPnlPence).toBe(24_428);
+    expect(outcome.row.conversionRatePts).toBe(125_620);
     expect(outcome.row.closeReason).toBe('MANUAL');
 
     // Cash balance moved by exactly the net (PRS: balance updates on closure).
@@ -76,7 +77,8 @@ describe('Portfolio.close (FR-4)', () => {
     const a = p.open({ currencyPair: 'GBP/USD', tradeDirection: 'BUY', volumeLots2: 10 }, 125_000, 1);
     const b = p.open({ currencyPair: 'EUR/USD', tradeDirection: 'SELL', volumeLots2: 10 }, 108_000, 2);
     if (a.ok) p.close(a.trade.tradeId, 125_100, 3, 125_100);
-    if (b.ok) p.close(b.trade.tradeId, 107_900, 4, 125_100);
+    if (b.ok) p.close(b.trade.tradeId, 107_900, 4, null);
     expect(p.history().map((r) => r.historyId)).toEqual([`${USER}-h0001`, `${USER}-h0002`]);
+    expect(p.history().map((r) => r.conversionRatePts)).toEqual([125_100, null]);
   });
 });
