@@ -86,6 +86,50 @@ export class TheRecordedNetPnl implements Question<string> {
   }
 }
 
+/** The trade ids of all currently open positions in display order. */
+export class TheOpenPositionIds implements Question<string[]> {
+  static displayed(): TheOpenPositionIds {
+    return new TheOpenPositionIds();
+  }
+
+  async answeredBy(actor: Actor): Promise<string[]> {
+    const { page } = actor.abilityTo(BrowseTheWeb);
+    return page
+      .locator('[data-testid^="position-"][data-trade-id]')
+      .evaluateAll((rows) =>
+        rows
+          .map((row) => row.getAttribute('data-trade-id'))
+          .filter((id): id is string => id !== null),
+      );
+  }
+
+  toString(): string {
+    return 'the trade ids of all open positions';
+  }
+}
+
+/** The recorded conversion rate (integer points, or null) of a closed trade. */
+export class TheRecordedConversionRate implements Question<number | null> {
+  private constructor(private readonly tradeId: string) {}
+
+  static ofClosedTrade(tradeId: string): TheRecordedConversionRate {
+    return new TheRecordedConversionRate(tradeId);
+  }
+
+  async answeredBy(actor: Actor): Promise<number | null> {
+    const { page } = actor.abilityTo(BrowseTheWeb);
+    const raw = await page
+      .locator(`[data-testid^="history-"][data-trade-id="${this.tradeId}"]`)
+      .getAttribute('data-rate');
+    if (raw === null || raw.trim() === '') return null;
+    return Number(raw);
+  }
+
+  toString(): string {
+    return `the recorded conversion rate of closed trade ${this.tradeId}`;
+  }
+}
+
 /** The active responsive layout ("mobile" | "tablet" | "desktop"). */
 export class TheWorkspaceLayout implements Question<string> {
   static current(): TheWorkspaceLayout {

@@ -1,21 +1,14 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { login } from '../support/login.js';
 
 // MF-08 (FR-5): the workspace adapts. Verified by ACTUAL GEOMETRY (bounding
 // boxes), not just the data-layout hint - mobile stacks the panes vertically,
 // desktop places the watchlist beside the main dock. The device-emulation
 // breakpoint suite (Pixel/iPhone, touch) is MF-11.
 
-async function login(page: Page): Promise<void> {
-  await page.goto('/?seed=1');
-  await page.getByTestId('login-email').fill('ada@example.com');
-  await page.getByTestId('login-password').fill('pw');
-  await page.getByTestId('login-submit').click();
-  await expect(page.getByTestId('trading-shell')).toBeVisible();
-}
-
 test('mobile (375px): panes stack in a single column', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await login(page);
+  await login(page, { seed: 1 });
 
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-layout', 'mobile');
 
@@ -35,7 +28,7 @@ test('mobile (375px): panes stack in a single column', async ({ page }) => {
 
 test('desktop (1280px): watchlist sits beside the main dock', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await login(page);
+  await login(page, { seed: 1 });
 
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-layout', 'desktop');
 
@@ -56,7 +49,7 @@ test('desktop (1280px): watchlist sits beside the main dock', async ({ page }) =
 
 test('the layout reflows live when the viewport crosses a breakpoint', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await login(page);
+  await login(page, { seed: 1 });
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-layout', 'desktop');
 
   await page.setViewportSize({ width: 375, height: 812 });

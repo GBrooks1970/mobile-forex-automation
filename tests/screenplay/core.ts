@@ -3,6 +3,8 @@
 // using abilities, attempt tasks and ask questions. No framework dependency;
 // just enough structure for the mobile journeys to read as user stories.
 
+import { test } from '@playwright/test';
+
 // Marker type: any class (structurally) can be an Ability -- see AbilityType below.
 export type Ability = object;
 
@@ -50,11 +52,11 @@ export class Actor {
 
   async attemptsTo(...tasks: Task[]): Promise<void> {
     for (const task of tasks) {
-      await task.performAs(this);
+      await test.step(task.toString().replace('#actor', this.name), () => task.performAs(this));
     }
   }
 
   async asks<T>(question: Question<T>): Promise<T> {
-    return question.answeredBy(this);
+    return test.step(`${this.name} asks ${question.toString()}`, () => question.answeredBy(this));
   }
 }

@@ -91,7 +91,7 @@ export class ClosePosition implements Task {
   async performAs(actor: Actor): Promise<void> {
     const { page } = actor.abilityTo(BrowseTheWeb);
     await page.getByTestId(`position-close-${this.tradeId}`).tap();
-    await expect(page.getByTestId('positions-empty')).toBeVisible();
+    await expect(page.getByTestId(`position-${this.tradeId}`)).toBeHidden();
   }
 
   toString(): string {

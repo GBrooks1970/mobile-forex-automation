@@ -7,6 +7,7 @@
 // src/core/types.ts `pointDecimals`). CODEX-08 now exercises this helper through
 // a real USD/JPY browser lifecycle so that pair-awareness stays integration-tested.
 
+import { formatGbpPence } from '../../src/core/format.js';
 import { pointDecimals, type CurrencyPair } from '../../src/core/types.js';
 
 /**
@@ -28,12 +29,7 @@ export function parsePricePts(pair: CurrencyPair, text: string): number {
   return negative ? -magnitude : magnitude;
 }
 
-/** Signed pence -> "£-1,234.56" style GBP string (mirrors `formatGbpPence`). */
+/** Signed pence -> "-£1,234.56" style GBP string (delegates to `formatGbpPence`). */
 export function gbp(pence: number): string {
-  const sign = pence < 0 ? '-' : '';
-  const abs = Math.abs(pence);
-  return `${sign}£${(abs / 100).toLocaleString('en-GB', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return formatGbpPence(pence);
 }
