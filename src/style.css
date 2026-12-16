@@ -1,10 +1,14 @@
-/* Minimal shell styling (MF-01). The responsive layout system lands in MF-08. */
+/* Responsive shell styling (mobile < 600 px, tablet 600-1024 px, desktop > 1024 px). */
 :root {
   --ink: #16202b;
   --bg: #f7f9fc;
   --accent: #2f5d8a;
 }
 * { box-sizing: border-box; }
+button, input, select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -25,13 +29,21 @@ body {
 .login-pane input {
   display: block; width: 100%; margin-top: 4px; padding: 8px 10px;
   font-size: 1rem; border: 1px solid #c8d1da; border-radius: 6px;
-  touch-action: manipulation;
 }
-.login-pane button, .session-info button, .close-btn {
+.login-pane button, .session-info button {
   padding: 8px 16px; font-size: 0.95rem; border: 0; border-radius: 6px;
   background: var(--accent); color: #fff; cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .form-errors { color: #b91c1c; font-size: 0.85rem; min-height: 1em; }
 .form-errors p { margin: 0 0 4px; }
@@ -60,41 +72,149 @@ tr.tick-down .pair-price { background: #fde3e3; color: #7f1d1d; }
 .order-pane select, .order-pane input {
   display: block; margin-top: 4px; padding: 8px 10px; font-size: 1rem;
   border: 1px solid #c8d1da; border-radius: 6px;
-  touch-action: manipulation;
 }
 .order-pane label { display: block; margin-bottom: 10px; font-size: 0.9rem; }
 .order-buttons { display: flex; gap: 10px; }
 .order-buttons button {
   flex: 1; padding: 10px; font-size: 1rem; font-weight: 700; border: 0;
   border-radius: 6px; color: #fff; cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 .order-buttons .buy { background: #14803a; }
 .order-buttons .sell { background: #b3261e; }
-/* table-layout: fixed keeps column widths independent of content, so a
-   position's Close button never shifts as its P&L text width changes each tick
-   (an auto layout would reflow the row and make touch-tap flaky on mobile). */
-.positions { border-collapse: collapse; width: 100%; table-layout: fixed; }
-.positions th, .positions td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e1e6ec; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
-.positions th:last-child, .positions td:last-child { width: 64px; text-align: right; }
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* table-layout: fixed keeps column widths independent of content at >= 600 px,
+   so a position's Close button never shifts as its P&L text width changes each
+   tick. Below 600 px, rows render as stacked cards with an anchored action row. */
+.positions { border-collapse: collapse; width: 100%; min-width: 560px; table-layout: fixed; }
+.positions th, .positions td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e1e6ec; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.positions th:nth-child(1), .positions td:nth-child(1) { width: 16%; }
+.positions th:nth-child(2), .positions td:nth-child(2) { width: 10%; }
+.positions th:nth-child(3), .positions td:nth-child(3) { width: 12%; }
+.positions th:nth-child(4), .positions td:nth-child(4) { width: 15%; }
+.positions th:nth-child(5), .positions td:nth-child(5) { width: 15%; }
+.positions th:nth-child(6), .positions td:nth-child(6) { width: 18%; }
+.positions th:last-child, .positions td:last-child { width: 14%; text-align: right; }
 .positions .pnl.pnl-up { color: #14532d; font-weight: 700; }
 .positions .pnl.pnl-down { color: #7f1d1d; font-weight: 700; }
-.close-btn { padding: 4px 10px; font-size: 0.8rem; border: 1px solid #c8d1da; border-radius: 6px; background: #fff; cursor: pointer; }
+.close-btn {
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid #c8d1da;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
 .close-btn:hover { border-color: var(--accent); }
+.close-btn:focus-visible,
+.login-pane button:focus-visible,
+.session-info button:focus-visible,
+.order-buttons button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* MF-07: trade history. */
-.history { border-collapse: collapse; width: 100%; }
-.history th, .history td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e1e6ec; font-variant-numeric: tabular-nums; }
+.history { border-collapse: collapse; width: 100%; min-width: 500px; }
+.history th, .history td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e1e6ec; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .history .pnl.pnl-up { color: #14532d; font-weight: 700; }
 .history .pnl.pnl-down { color: #7f1d1d; font-weight: 700; }
 
 /* MF-08: responsive/adaptive workspace (PRS §2.2 breakpoints).
-   Mobile (< 600): single column, panes stack.
+   Mobile (< 600): single column, panes stack, tables render as cards.
    Tablet (600-1024): comfortable single column, wider panes.
    Desktop (> 1024): split workspace - watchlist sidebar | main dock. */
 .workspace { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; padding: 12px; }
 .col-watch, .col-main { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 599px) {
+  .pane { padding: 14px; }
+  .table-scroll { overflow-x: visible; }
+  .positions,
+  .history {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+  .positions thead,
+  .history thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .positions tbody,
+  .history tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .positions tbody tr,
+  .history tbody tr {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #d5dde5;
+    border-radius: 8px;
+  }
+  .positions td,
+  .history td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+    padding: 2px 0;
+    border-bottom: 0;
+    overflow: visible;
+    text-overflow: clip;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .positions td[data-label]::before,
+  .history td[data-label]::before {
+    content: attr(data-label);
+    color: #5a6672;
+    font-weight: 600;
+    text-align: left;
+  }
+  .positions td.position-actions {
+    width: auto;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid #e1e6ec;
+    justify-content: flex-end;
+  }
+  .positions td.position-actions::before {
+    margin-right: auto;
+  }
+  .positions td.position-actions .close-btn {
+    min-height: 36px;
+    padding: 6px 16px;
+  }
+  .positions tr[data-testid="positions-empty"],
+  .history tr[data-testid="history-empty"] {
+    background: transparent;
+    border-style: dashed;
+  }
+  .positions tr[data-testid="positions-empty"] td,
+  .history tr[data-testid="history-empty"] td {
+    display: block;
+    text-align: left;
+    white-space: normal;
+  }
+}
 @media (min-width: 1025px) {
   .workspace { grid-template-columns: minmax(260px, 1fr) 2fr; gap: 20px; }
 }
