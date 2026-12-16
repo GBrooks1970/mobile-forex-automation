@@ -88,15 +88,19 @@ tr.tick-down .pair-price { background: #fde3e3; color: #7f1d1d; }
 /* table-layout: fixed keeps column widths independent of content at >= 600 px,
    so a position's Close button never shifts as its P&L text width changes each
    tick. Below 600 px, rows render as stacked cards with an anchored action row. */
-.positions { border-collapse: collapse; width: 100%; min-width: 560px; table-layout: fixed; }
+.positions { border-collapse: collapse; width: 100%; }
 .positions th, .positions td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e1e6ec; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.positions th:nth-child(1), .positions td:nth-child(1) { width: 16%; }
-.positions th:nth-child(2), .positions td:nth-child(2) { width: 10%; }
-.positions th:nth-child(3), .positions td:nth-child(3) { width: 12%; }
-.positions th:nth-child(4), .positions td:nth-child(4) { width: 15%; }
-.positions th:nth-child(5), .positions td:nth-child(5) { width: 15%; }
-.positions th:nth-child(6), .positions td:nth-child(6) { width: 18%; }
-.positions th:last-child, .positions td:last-child { width: 14%; text-align: right; }
+@media (min-width: 600px) {
+  .positions { min-width: 560px; table-layout: fixed; }
+  .positions th:nth-child(1), .positions td:nth-child(1) { width: 16%; }
+  .positions th:nth-child(2), .positions td:nth-child(2) { width: 10%; }
+  .positions th:nth-child(3), .positions td:nth-child(3) { width: 12%; }
+  .positions th:nth-child(4), .positions td:nth-child(4) { width: 15%; }
+  .positions th:nth-child(5), .positions td:nth-child(5) { width: 15%; }
+  .positions th:nth-child(6), .positions td:nth-child(6) { width: 18%; }
+  .positions th:last-child, .positions td:last-child { width: 14%; text-align: right; }
+  .history { min-width: 500px; }
+}
 .positions .pnl.pnl-up { color: #14532d; font-weight: 700; }
 .positions .pnl.pnl-down { color: #7f1d1d; font-weight: 700; }
 .close-btn {
@@ -119,7 +123,7 @@ tr.tick-down .pair-price { background: #fde3e3; color: #7f1d1d; }
 }
 
 /* MF-07: trade history. */
-.history { border-collapse: collapse; width: 100%; min-width: 500px; }
+.history { border-collapse: collapse; width: 100%; }
 .history th, .history td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e1e6ec; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .history .pnl.pnl-up { color: #14532d; font-weight: 700; }
 .history .pnl.pnl-down { color: #7f1d1d; font-weight: 700; }
