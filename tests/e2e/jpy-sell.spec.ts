@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { commissionPence, grossPnlGbpPence } from '../../src/core/pnl.js';
+import { login } from '../support/login.js';
 import { gbp, parsePricePts } from '../support/prices.js';
 
 // CODEX-08 / review R-6: connect the JPY-precision and SELL partitions through
@@ -9,16 +10,8 @@ const SEED = 5150;
 const PAIR = 'USD/JPY' as const;
 const VOLUME_LOTS2 = 10;
 
-async function login(page: Page): Promise<void> {
-  await page.goto(`/?seed=${SEED}`);
-  await page.getByTestId('login-email').fill('ada@example.com');
-  await page.getByTestId('login-password').fill('pw');
-  await page.getByTestId('login-submit').click();
-  await expect(page.getByTestId('trading-shell')).toBeVisible();
-}
-
 test('USD/JPY SELL keeps three-decimal prices and exact signed history', async ({ page }) => {
-  await login(page);
+  await login(page, { seed: SEED });
   await page.getByTestId('order-pair').selectOption(PAIR);
   await page.getByTestId('order-volume').fill('0.10');
   await page.getByTestId('order-sell').click();
@@ -41,28 +34,15 @@ test('USD/JPY SELL keeps three-decimal prices and exact signed history', async (
     .poll(async () => (await priceCell.textContent())?.trim(), { timeout: 15_000 })
     .not.toBe(entryText);
 
-  // Capture the JPY exit and GBP/USD conversion rate, then dispatch Close in
-  // the same browser task. The ticker cannot interleave these values with the
-  // synchronous close handler that writes history.
-  const closeSnapshot = await position.evaluate((row, id) => {
-    const text = (selector: string): string =>
-      (document.querySelector(selector)?.textContent ?? '').trim();
-    const close = row.querySelector<HTMLButtonElement>(`[data-testid="position-close-${id}"]`);
-    if (close === null) throw new Error('Position has no Close button');
-    const snapshot = {
-      exit: text(`[data-testid="position-price-${id}"]`),
-      gbpUsdRate: text('[data-testid="watch-price-GBP/USD"]'),
-    };
-    close.click();
-    return snapshot;
-  }, tradeId);
-
-  expect(closeSnapshot.exit).toMatch(/^\d+\.\d{3}$/);
-  expect(closeSnapshot.gbpUsdRate).toMatch(/^\d+\.\d{5}$/);
+  // Close with a genuine user-level Playwright click; exact exit price and
+  // conversion rate are captured atomically by Portfolio.close() onto the
+  // immutable history row (`data-rate` + `history-exit-*`).
+  await page.getByTestId(`position-close-${tradeId}`).click();
 
   const history = page.locator(`[data-testid^="history-"][data-trade-id="${tradeId}"]`);
   await expect(history).toHaveCount(1);
   await expect(history).toHaveAttribute('data-reason', 'MANUAL');
+  await expect(history).toHaveAttribute('data-rate', /^\d+$/);
   await expect(history).toContainText(PAIR);
   await expect(history).toContainText('SELL');
   await expect(history).toContainText('0.10');
@@ -71,12 +51,14 @@ test('USD/JPY SELL keeps three-decimal prices and exact signed history', async (
   const historyExit = page.getByTestId(`history-exit-${tradeId}`);
   const historyPnl = page.getByTestId(`history-pnl-${tradeId}`);
   await expect(historyEntry).toHaveText(/^\d+\.\d{3}$/);
-  await expect(historyExit).toHaveText(closeSnapshot.exit);
+  await expect(historyExit).toHaveText(/^\d+\.\d{3}$/);
 
+  const recordedExitText = (await historyExit.textContent())?.trim() ?? '';
   const entryPts = parsePricePts(PAIR, (await historyEntry.textContent()) ?? '');
-  const exitPts = parsePricePts(PAIR, closeSnapshot.exit);
-  const gbpUsdRatePts = parsePricePts('GBP/USD', closeSnapshot.gbpUsdRate);
+  const exitPts = parsePricePts(PAIR, recordedExitText);
+  const gbpUsdRatePts = Number(await history.getAttribute('data-rate'));
   expect(exitPts).not.toBe(entryPts);
+  expect(gbpUsdRatePts).toBeGreaterThan(0);
 
   const gross = grossPnlGbpPence(
     PAIR,
@@ -90,6 +72,7 @@ test('USD/JPY SELL keeps three-decimal prices and exact signed history', async (
   const expectedPnl = gbp(net);
   await expect(historyPnl).toHaveText(expectedPnl);
   await expect(page.getByTestId('account-balance')).toHaveText(gbp(1_000_000 + net));
+  await expect(page.getByTestId('account-equity')).toHaveText(gbp(1_000_000 + net));
 
   // A later tick must not mutate the closed row's recorded values.
   const watchRow = page.getByTestId(`watch-row-${PAIR}`);
@@ -98,6 +81,6 @@ test('USD/JPY SELL keeps three-decimal prices and exact signed history', async (
     .poll(async () => Number(await watchRow.getAttribute('data-seq')), { timeout: 15_000 })
     .toBeGreaterThan(closedAtSeq);
   await expect(historyEntry).toHaveText(entryText);
-  await expect(historyExit).toHaveText(closeSnapshot.exit);
+  await expect(historyExit).toHaveText(recordedExitText);
   await expect(historyPnl).toHaveText(expectedPnl);
 });

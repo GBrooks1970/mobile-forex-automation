@@ -36,4 +36,13 @@ export default tseslint.config(
     files: ['tests/e2e/**/*.ts'],
     ...playwright.configs['flat/recommended'],
   },
+  {
+    files: ['tests/screenplay/**/*.ts'],
+    ...playwright.configs['flat/recommended'],
+    rules: {
+      ...playwright.configs['flat/recommended'].rules,
+      // Screenplay Tasks encapsulate Playwright expect assertions outside spec test() blocks.
+      'playwright/no-standalone-expect': 'off',
+    },
+  },
 );

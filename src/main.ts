@@ -5,6 +5,7 @@ import {
   loadProfile,
   saveProfile,
   validateCredentials,
+  type KeyValueStore,
   type Profile,
 } from './app/session.js';
 import { Portfolio } from './app/portfolio.js';
@@ -16,10 +17,10 @@ import { applyTicks, renderWatchlist } from './ui/watchlist.js';
 import { parseLots2, renderOrderPanel } from './ui/orderPanel.js';
 import { renderPositions, updatePositions } from './ui/positions.js';
 import { renderHistory } from './ui/history.js';
-import { layoutFor } from './ui/layout.js';
+import { bindResizeLayout, layoutFor } from './ui/layout.js';
+import { escapeHtml } from './ui/escapeHtml.js';
 
-// App orchestration (MF-04/05/06): login screen <-> trading shell.
-// The close/history and responsive slices land in MF-07..MF-08.
+// App orchestration: login screen <-> trading shell.
 
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('App shell mount point #app not found');
@@ -44,19 +45,18 @@ function applyLayout(): void {
 
 const rateFor = (pair: CurrencyPair): number | null => feed.gbpQuoteRatePts(pair);
 
-/**
- * Escapes a string for safe interpolation into `innerHTML` template literals.
- * Every `${...}` slot below that can carry non-literal data (the signed-in
- * email, persisted across reloads via localStorage; login error messages)
- * must go through this — a literal string constant never needs it.
- */
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+const noopStore: KeyValueStore = {
+  getItem: () => null,
+  setItem: () => undefined,
+  removeItem: () => undefined,
+};
+
+function safeStorage(): KeyValueStore {
+  try {
+    return window.localStorage;
+  } catch {
+    return noopStore;
+  }
 }
 
 function renderLogin(errorMessages: string[] = [], typedEmail = ''): void {
@@ -94,7 +94,7 @@ function renderLogin(errorMessages: string[] = [], typedEmail = ''): void {
       return;
     }
     const profile = createProfile(email);
-    saveProfile(localStorage, profile);
+    saveProfile(safeStorage(), profile);
     renderShell(profile);
   });
 }
@@ -109,6 +109,8 @@ function refreshAccount(active: Portfolio): void {
 
 function renderShell(profile: Profile): void {
   stopTicker();
+  detachResize?.();
+  detachResize = null;
   portfolio = new Portfolio(profile.userId, profile.balancePence);
   const active: Portfolio = portfolio;
 
@@ -140,26 +142,15 @@ function renderShell(profile: Profile): void {
   `;
 
   applyLayout();
-  let resizeRaf: number | null = null;
-  const onResize = (): void => {
-    if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(() => {
-      applyLayout();
-      resizeRaf = null;
-    });
-  };
-  window.addEventListener('resize', onResize);
-  detachResize = () => {
-    if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
-    window.removeEventListener('resize', onResize);
-  };
+  detachResize = bindResizeLayout(window, applyLayout);
 
   const orderForm = root.querySelector<HTMLFormElement>('[data-testid="order-form"]');
   orderForm?.addEventListener('submit', (event) => {
     event.preventDefault();
     const submitter = event.submitter as HTMLButtonElement | null;
-    const direction = (submitter?.value ?? 'BUY') as TradeDirection;
-    placeOrder(active, direction);
+    const rawDir = submitter?.value;
+    if (rawDir !== 'BUY' && rawDir !== 'SELL') return;
+    placeOrder(active, rawDir);
   });
 
   // Close is delegated: the positions table re-renders, so bind on its stable mount.
@@ -181,7 +172,7 @@ function renderShell(profile: Profile): void {
       detachResize?.();
       detachResize = null;
       portfolio = null;
-      clearProfile(localStorage);
+      clearProfile(safeStorage());
       renderLogin();
     });
 }
@@ -227,7 +218,13 @@ function closePosition(active: Portfolio, tradeId: string): void {
     Date.now(),
     feed.gbpQuoteRatePts(trade.currencyPair),
   );
-  if (!outcome.ok) return; // MVP: close always valid (exit>0, closed>=opened)
+  if (!outcome.ok) {
+    const errors = root.querySelector<HTMLElement>('[data-testid="order-errors"]');
+    if (errors) errors.textContent = outcome.violations.map((v) => v.message).join('; ');
+    return;
+  }
+  const errors = root.querySelector<HTMLElement>('[data-testid="order-errors"]');
+  if (errors) errors.textContent = '';
   const posMount = root.querySelector<HTMLElement>('[data-testid="positions-mount"]');
   if (posMount) posMount.innerHTML = renderPositions(active, feed);
   const histMount = root.querySelector<HTMLElement>('[data-testid="history-mount"]');
@@ -235,7 +232,7 @@ function closePosition(active: Portfolio, tradeId: string): void {
   refreshAccount(active);
 }
 
-const existing = loadProfile(localStorage);
+const existing = loadProfile(safeStorage());
 if (existing) {
   renderShell(existing);
 } else {

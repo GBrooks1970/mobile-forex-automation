@@ -14,7 +14,7 @@ export function formatPricePts(pair: string, pricePts: number): string {
   return `${sign}${whole}.${frac}`;
 }
 
-/** Signed pence -> "£-1,234.56" style GBP string. */
+/** Signed pence -> "-£1,234.56" style GBP string. */
 export function formatGbpPence(pence: number): string {
   const sign = pence < 0 ? '-' : '';
   const abs = Math.abs(pence);

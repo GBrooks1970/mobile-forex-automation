@@ -47,8 +47,16 @@ describe('quote -> GBP rounding (half away from zero)', () => {
 
   it('rounds just-below-half toward zero and just-above-half away', () => {
     expect(quoteCentsToGbpPence(1, 250_000)).toBe(0); // 0.4 -> 0
+    expect(quoteCentsToGbpPence(-1, 250_000)).toBe(0); // -0.4 -> +0 (never -0)
+    expect(Object.is(quoteCentsToGbpPence(-1, 250_000), -0)).toBe(false);
     expect(quoteCentsToGbpPence(3, 500_000)).toBe(1); // 0.6 -> 1
     expect(quoteCentsToGbpPence(-3, 500_000)).toBe(-1); // -0.6 -> -1
+  });
+
+  it('respects 3-decimal JPY rate scale boundaries', () => {
+    expect(quoteCentsToGbpPence(100_000, 193_750, 3)).toBe(516);
+    expect(quoteCentsToGbpPence(1, 2_000, 3)).toBe(1); // 0.5 -> 1
+    expect(quoteCentsToGbpPence(-1, 2_000, 3)).toBe(-1); // -0.5 -> -1
   });
 });
 
@@ -70,6 +78,15 @@ describe('swap boundaries', () => {
   it('credits a SELL and exercises the JPY branch', () => {
     expect(swapQuoteCents('GBP/USD', 'SELL', 10, 1, false)).toBe(1); // 10 * 0.1
     expect(swapQuoteCents('USD/JPY', 'BUY', 10, 1, false)).toBe(-500); // 10 * -0.5 * 100
+  });
+
+  it('keeps odd-lot half-cent swap boundaries symmetric and free of -0', () => {
+    const buy1 = swapQuoteCents('GBP/USD', 'BUY', 1, 1, false);
+    expect(buy1).toBe(-1);
+    expect(Object.is(buy1, -0)).toBe(false);
+    expect(swapQuoteCents('GBP/USD', 'BUY', 3, 1, false)).toBe(-2); // -1.5 -> -2
+    expect(swapQuoteCents('GBP/USD', 'BUY', 5, 1, false)).toBe(-3); // -2.5 -> -3
+    expect(swapQuoteCents('GBP/USD', 'SELL', 5, 1, false)).toBe(1); // +0.5 -> +1
   });
 });
 
@@ -118,6 +135,27 @@ describe('validateOpen — SL/TP on the entry boundary (strict)', () => {
     const input: OpenOrderInput = { ...baseBuy, tradeDirection: dir, [field]: value };
     expect(validateOpen(input).length === 0).toBe(valid);
   });
+
+  it.each([
+    ['entryPricePts', 0],
+    ['entryPricePts', -125_000],
+    ['entryPricePts', 125_000.5],
+    ['entryPricePts', Number.NaN],
+    ['entryPricePts', Number.MAX_SAFE_INTEGER + 1],
+    ['stopLossPts', 0],
+    ['stopLossPts', -100],
+    ['stopLossPts', 124_500.5],
+    ['stopLossPts', Number.NaN],
+    ['stopLossPts', Number.MAX_SAFE_INTEGER + 1],
+    ['takeProfitPts', 0],
+    ['takeProfitPts', -100],
+    ['takeProfitPts', 125_500.5],
+    ['takeProfitPts', Number.NaN],
+    ['takeProfitPts', Number.POSITIVE_INFINITY],
+  ] as const)('rejects invalid %s=%s', (field, value) => {
+    const input: OpenOrderInput = { ...baseBuy, [field]: value };
+    expect(validateOpen(input).length).toBeGreaterThan(0);
+  });
 });
 
 describe('validateClose — timestamp and exit-price boundaries', () => {
@@ -126,14 +164,21 @@ describe('validateClose — timestamp and exit-price boundaries', () => {
     [999, false], // before open -> invalid
     [1_000, true], // exactly at open -> valid (inclusive)
     [1_001, true], // after open -> valid
-  ])('closedAt %d -> valid=%s', (closedAtMs, valid) => {
+    [Number.NaN, false],
+    [Number.POSITIVE_INFINITY, false],
+    [1_000.5, false],
+  ])('closedAt %s -> valid=%s', (closedAtMs, valid) => {
     expect(validateClose(opened, 125_100, closedAtMs).length === 0).toBe(valid);
   });
 
   it.each([
     [0, false],
+    [-1, false],
+    [125_100.5, false],
+    [Number.NaN, false],
+    [Number.MAX_SAFE_INTEGER + 1, false],
     [1, true],
-  ])('exitPts %d -> valid=%s', (exitPricePts, valid) => {
+  ])('exitPts %s -> valid=%s', (exitPricePts, valid) => {
     expect(validateClose(opened, exitPricePts, 2_000).length === 0).toBe(valid);
   });
 });

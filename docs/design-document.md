@@ -1,13 +1,13 @@
 # Mobile Forex Automation — Design Document
 
-**Version:** v0.8
+**Version:** v0.9
 **Date:** 2026-07-08T00:00:00Z
-**Last Updated:** 2026-07-27
+**Last Updated:** 2026-12-16
 **Author:** Gary Brooks (with Claude Fable 5)
 **Reviewer:** Gary Brooks (approved as-is, 2026-07-08)
-**Status:** Approved and delivered — MF-01…MF-14 and both review-remediation cycles complete;
-roadmap closed. Q1–Q3 are resolved: Vite + vanilla TS; Screenplay layer delivered at MF-12; repo
-name `mobile-forex-automation`.
+**Status:** Approved and delivered — Phases 1–7, MF-MAINT-01, and LIFECYCLE-P7-B3 complete; bounded
+maintenance item MF-MAINT-02 approved under `XPS-01 v1` and under review. Q1–Q3 are resolved: Vite +
+vanilla TS; Screenplay layer delivered at MF-12; repo name `mobile-forex-automation`.
 
 > Adapted from `templates/design-document.template.md`; sections that do not apply to a greenfield
 > test-automation project are marked `N/A — <reason>` per the template's own rule.
@@ -132,7 +132,9 @@ money). **Must.**
 - **NFR-2 CI-clean.** Whole suite runs headless in GitHub Actions, no device farm, no network.
 - **NFR-3 No live data.** The mock feed never contacts a real market.
 - **NFR-4 Maintainability.** Pure core (P&L/validation) with high unit coverage; UI thin over it.
-- **NFR-5 Accessibility-ready.** Semantic markup so an axe pass is a cheap future extension.
+- **NFR-5 Accessibility-verified.** Semantic markup and automated `@axe-core/playwright` WCAG
+  2.0/2.1/2.2 A & AA scans plus computed contrast assertions run in `npm run verify` across desktop
+  Chromium, Pixel 7 Chromium, and iPhone 14 WebKit (MF-MAINT-02, Q-2(a)).
 
 ### Requirements Traceability Matrix
 | Req | Design component | Test case(s) | Status |
@@ -194,9 +196,13 @@ isolation. The **UI** is a thin responsive shell. The **mock feed** is determini
 
 ### 5.1 Pure core — P&L + validation
 The heart of the project's testability. Functions mirror the PRS pseudocode:
-- `pipDifference(pair, direction, entry, exit)` — multiplier 100 (JPY) / 10000 (other); directional.
-- `grossPnlGbp(...)`, `commission(...)`, `swap(nightsHeld, crossedWednesday, ...)`, `netPnl(...)`.
-- `validateOpen(order)` / `validateClose(...)` — the PRS integrity rules.
+- `pipDifference(direction, entry, exit)` — 10 points per pip; directional.
+- `grossPnlGbpPence(...)`, `quoteCentsToGbpPence(quoteCents, gbpQuoteRatePts, rateDecimals = 5)`,
+  `commissionPence(...)`, `swapQuoteCents(...)` (exact integer tenths via `defaultSwapRateTenths` and
+  symmetric half-away-from-zero `divRound`, never `-0`), and `netPnlGbpPence(...)`.
+- `validateOpen(order)` / `validateClose(...)` — the PRS integrity rules, enforcing positive
+  safe-integer entry, exit, SL, and TP prices and finite safe-integer timestamps before directional
+  comparisons.
 - Money as **integer micro-units** internally; formatting only at the edge.
 - `MAX_VOLUME_LOTS2 = 10_000` sets the demo business ceiling at 100.00 lots. The HTML input,
   `parseLots2`, and `validateOpen` share that constant; accepted volumes are positive safe integers.
@@ -204,17 +210,26 @@ The heart of the project's testability. Functions mirror the PRS pseudocode:
   the local demo a clear, testable risk limit.
 
 ### 5.2 Trade state
-`open_trades` and `trade_history` shapes exactly per the PRS DDL (constraints become validation).
-History rows are immutable once written.
+`open_trades` and `trade_history` shapes per the PRS DDL (constraints become validation), plus
+`conversionRatePts` recorded on closed `TradeHistoryRow` entries for race-free deterministic replay.
+History rows are frozen (immutable) once written.
 
 ### 5.3 Mock price feed
 `createFeed(seed)` yields a reproducible tick stream per pair (seeded PRNG, per-pair streams derived
 from `(seed, pair)` so polling order cannot cross-contaminate). Test mode: `?seed=<n>` freezes the
 sequence so E2E assertions on prices/flashes/P&L are exact.
 
-**MVP conversion simplification:** the P&L engine's GBP conversion rate is taken from the live
-GBP/USD feed price for *all* non-GBP quote currencies — exact for USD quotes, an approximation for
-JPY/CAD quotes. Acceptable for a demo SUT; refine per-quote if it ever matters.
+**MVP conversion simplification (owner decision `MF-MAINT-02` Q-1(a)):** `createFeed.gbpQuoteRatePts`
+returns the live 5-decimal `GBP/USD` feed price (`rateDecimals = 5`) for *all* non-GBP quote
+currencies. This is exact for USD-quoted pairs (`GBP/USD`, `EUR/USD`, `AUD/USD`) and an intentional
+MVP approximation for JPY- and CAD-quoted pairs. **Exact magnitude caveat for `USD/JPY`:** because
+JPY-quoted gross P&L is denominated in sen (hundredths of a yen) and divided by `GBP/USD` (~`1.25`)
+rather than a live `GBP/JPY` cross-rate (~`193.75`), displayed GBP P&L on `USD/JPY` is overstated by
+roughly **155x** relative to real-world `GBP/JPY` (for example, a 1-pip / ¥1,000 move on 1.00 lot
+evaluates to ~£800.00 instead of ~£5.16 at `GBP/JPY` 193.75). Acceptable for this deterministic demo
+SUT; `quoteCentsToGbpPence`, `grossPnlGbpPence`, and `netPnlGbpPence` accept an explicit
+`rateDecimals` parameter (pass `3` for a 3-decimal `GBP/JPY` rate in points such as `193_750`) so any
+future per-quote feed upgrade avoids silent 100x scaling errors.
 
 ### 5.4 Data model
 Per PRS §"open_trades" / "trade_history" — `trade_id`, `currency_pair`, `trade_direction`,
@@ -276,9 +291,13 @@ N/A — greenfield project, nothing to refactor.
   Screenplay journeys cover FR-1→FR-4; plain Playwright geometry assertions cover FR-5. The E2E lane
   verifies app-vs-core consistency (the UI shows what the pure core computed for the seeded replay);
   correctness itself is pinned by the PRS oracle in the unit lane above, not re-derived here.
-- **CI:** GitHub Actions, Node 24, Playwright browsers; unit + E2E gate on PR and push to main.
-- **Non-functional (future-cheap):** semantic markup leaves an axe-core accessibility pass and
-  Playwright visual baselines as low-effort follow-ons (portfolio gaps B-4/B-5).
+- **CI:** GitHub Actions, Node 24, SHA-pinned actions, Playwright browsers; unit + E2E + axe-core
+  gate on PR and push to `main`, plus weekly scheduled `.github/workflows/dependency-audit.yml`
+  (`docs/dependency-audit-policy.md`).
+- **Non-functional:** automated `@axe-core/playwright` WCAG 2.0/2.1/2.2 A & AA scans and computed
+  luminance contrast checks now run across desktop Chromium, Pixel 7 Chromium, and iPhone 14 WebKit
+  on login, open-position, and closed-history states; Playwright visual-regression baselines remain an
+  optional future extension (portfolio gap B-5).
 
 ## 9. Migration Path
 N/A — new project.
@@ -322,3 +341,5 @@ financing; *SUT* — system under test. **References:** the forex PRS
 | v0.5 | 2026-07-27 | Gary Brooks + Codex | Approved and documented profile-only persistence; trading state resets on reload (ADR-0002) |
 | v0.6 | 2026-07-27 | Gary Brooks + Codex | Surfaced the reload-reset cue and added deterministic browser coverage of the contract |
 | v0.7 | 2026-07-27 | Gary Brooks + Codex | Set and enforced the 100.00-lot safe-integer business boundary across UI, parser, and domain |
+| v0.8 | 2026-07-27 | Gary Brooks + Codex | Reconciled FR-3/FR-4 paper-trading money model, desktop USD/JPY SELL coverage, and Node 20.19+/24 toolchain alignment (CODEX-08..10) |
+| v0.9 | 2026-12-16 | Gary Brooks + Antigravity | Remediated review findings R-1..R-8 under MF-MAINT-02: mobile card tables, integer tenths swap, `rateDecimals` + §5.3 ~155x `USD/JPY` caveat (Q-1(a)), `@axe-core/playwright` WCAG gate (Q-2(a)), and weekly `dependency-audit.yml` |

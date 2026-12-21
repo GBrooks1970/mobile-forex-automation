@@ -71,6 +71,8 @@ export interface TradeHistoryRow {
   volumeLots2: number;
   entryPricePts: number;
   exitPricePts: number;
+  /** GBP/<quote> conversion rate in points recorded at close (null when quote is GBP). */
+  conversionRatePts: number | null;
   closeReason: CloseReason;
   /** pence (GBP cents), signed */
   grossPnlPence: number;

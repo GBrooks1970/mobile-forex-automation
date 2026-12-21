@@ -1,18 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { login } from '../support/login.js';
 
 // ADR-0002 / CODEX-05: identity is persistent; trading activity is page-lifetime state.
 
 const SEED = 5150;
 const EMAIL = 'reload-contract@example.com';
 const RESET_CUE = 'Demo activity resets on reload; your profile stays signed in.';
-
-async function login(page: Page): Promise<void> {
-  await page.goto(`/?seed=${SEED}`);
-  await page.getByTestId('login-email').fill(EMAIL);
-  await page.getByTestId('login-password').fill('pw');
-  await page.getByTestId('login-submit').click();
-  await expect(page.getByTestId('trading-shell')).toBeVisible();
-}
 
 async function placeBuy(page: Page): Promise<string> {
   await page.getByTestId('order-volume').fill('0.10');
@@ -28,7 +21,7 @@ async function placeBuy(page: Page): Promise<string> {
 test('reload keeps the profile and resets balance changes, positions, and history', async ({
   page,
 }) => {
-  await login(page);
+  await login(page, { seed: SEED, email: EMAIL });
   await expect(page.getByTestId('demo-reset-hint')).toHaveText(RESET_CUE);
 
   const closedTradeId = await placeBuy(page);

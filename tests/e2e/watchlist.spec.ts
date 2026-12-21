@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createFeed } from '../../src/core/feed.js';
 import { formatPricePts } from '../../src/core/format.js';
 import { MVP_PAIRS } from '../../src/core/types.js';
+import { login } from '../support/login.js';
 
 // FR-2 (MF-05): the watchlist shows the 5 MVP pairs, ticking deterministically
 // under ?seed=. The killer assertion: we REPLAY the same seeded feed in the
@@ -10,16 +11,8 @@ import { MVP_PAIRS } from '../../src/core/types.js';
 
 const SEED = 4242;
 
-async function login(page: import('@playwright/test').Page): Promise<void> {
-  await page.goto(`/?seed=${SEED}`);
-  await page.getByTestId('login-email').fill('ada@example.com');
-  await page.getByTestId('login-password').fill('pw');
-  await page.getByTestId('login-submit').click();
-  await expect(page.getByTestId('trading-shell')).toBeVisible();
-}
-
 test('shows all five MVP pairs', async ({ page }) => {
-  await login(page);
+  await login(page, { seed: SEED });
   for (const pair of MVP_PAIRS) {
     await expect(page.getByTestId(`watch-row-${pair}`)).toBeVisible();
   }
@@ -28,7 +21,7 @@ test('shows all five MVP pairs', async ({ page }) => {
 test('prices tick deterministically under the seed (replay predicts the exact price)', async ({
   page,
 }) => {
-  await login(page);
+  await login(page, { seed: SEED });
   const row = page.getByTestId('watch-row-GBP/USD');
 
   // Wait until at least 3 ticks have landed, then capture the replay inputs in
@@ -60,7 +53,7 @@ test('prices tick deterministically under the seed (replay predicts the exact pr
 });
 
 test('tick flashes colour the price cell by direction (green up, red down)', async ({ page }) => {
-  await login(page);
+  await login(page, { seed: SEED });
   const row = page.getByTestId('watch-row-EUR/USD');
 
   // Observe ticks until we have seen both an up and a down (the seeded walk
@@ -98,7 +91,7 @@ test('tick flashes colour the price cell by direction (green up, red down)', asy
 });
 
 test('signing out stops the watchlist (no rows on the login screen)', async ({ page }) => {
-  await login(page);
+  await login(page, { seed: SEED });
   await page.getByTestId('sign-out').click();
   await expect(page.getByTestId('login-form')).toBeVisible();
   await expect(page.getByTestId('watchlist')).toHaveCount(0);

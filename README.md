@@ -24,29 +24,33 @@ reload; your profile stays signed in.” See
 
 ## Status
 
-**Delivery and review remediation — complete.** MF-01…MF-14, TRIAGE-01…06, CODEX-01…10 and GEMINI-01…05
-cover the responsive SUT, deterministic domain core, desktop/mobile E2E, emulated Pixel/iPhone
-breakpoint checks, Screenplay journeys, CI gate, verified Pages deployment, registry onboarding,
-[v1 handover](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/session-notes/mobile-forex-automation_session-notes_v1_20260714T0629Z.md),
+**Delivery and maintenance.** MF-01…MF-14, TRIAGE-01…06, CODEX-01…10, GEMINI-01…05, MF-MAINT-01,
+and LIFECYCLE-P7-B3 are delivered on `main`, and bounded maintenance item `MF-MAINT-02` (remediating
+Antigravity Gemini 4 v1 review findings `R-1`–`R-8` and adding weekly dependency-audit monitoring) is
+verified for review. Coverage spans the responsive SUT, deterministic domain core, desktop/mobile E2E,
+emulated Pixel/iPhone breakpoint and clipping checks, automated `@axe-core/playwright` WCAG 2.0/2.1/2.2
+A & AA scans, Screenplay journeys, SHA-pinned CI gate, verified Pages deployment, registry onboarding,
+[v3 handover](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/session-notes/mobile-forex-automation_session-notes_v3_20260727T1615Z.md),
 and [portfolio landing card](https://gbrooks1970.github.io/portfolio/). The suite contains
-**98 unit tests + 31 Playwright executions**. See
+**140 unit tests + 36 Playwright executions** (including 9 axe-core WCAG scans across desktop Chromium,
+Pixel 7 Chromium, and iPhone 14 WebKit). See
 [`docs/design-document.md`](docs/design-document.md),
 [`docs/adr/ADR-0001-approach.md`](docs/adr/ADR-0001-approach.md) (approach: web + Playwright
 emulation, "A now, native later"),
 [`docs/adr/ADR-0002-profile-only-persistence.md`](docs/adr/ADR-0002-profile-only-persistence.md)
-(profile persistence and trading-state reset), and [`docs/backlog.md`](docs/backlog.md) (current maintenance,
-roadmap and review history).
+(profile persistence and trading-state reset), [`docs/dependency-audit-policy.md`](docs/dependency-audit-policy.md),
+and [`docs/backlog.md`](docs/backlog.md) (current maintenance, roadmap and review history).
 
 ## Development Workflow
 
   - **What is authoritative now?** Start with the [backlog](docs/backlog.md).
-    All seven product phases and MF-MAINT-01 are closed. For scope and
-    behaviour read the [design](docs/design-document.md), the
-    [emulation decision](docs/adr/ADR-0001-approach.md) and the
-    [profile persistence decision](docs/adr/ADR-0002-profile-only-persistence.md).
+    All seven product phases, MF-MAINT-01, and LIFECYCLE-P7-B3 are closed;
+    `MF-MAINT-02` is open under review. For scope and behaviour read the
+    [design](docs/design-document.md), the [emulation decision](docs/adr/ADR-0001-approach.md)
+    and the [profile persistence decision](docs/adr/ADR-0002-profile-only-persistence.md).
     The [plan index](docs/implementation-plans/_index.md) lists current
-    decisions. Use the [latest maintenance handover](docs/implementation-logs/2026-12-11_mobile-forex-dependency-delivery.md)
-    for the verified baseline.
+    decisions. Use the [latest delivery record](docs/implementation-logs/2026-12-16_mf-maint-02-review-remediation.md)
+    for current verification evidence.
   - **Does the change need a plan?** For an investigation, planning, a factual
     update, a correction that preserves meaning, a log or a handover, record
     the exemption and its reason. For substantive work, including changes to behaviour, scope or policy,
@@ -87,17 +91,25 @@ or modelling margin. The cash balance changes only when realised net P&L is appl
 
 ## Test evidence
 
-- **Unit:** 98 Vitest tests covering seeded feed determinism, integer P&L/commission/swap,
-  validation boundaries, session state, portfolio lifecycle, and responsive layout.
-- **Desktop E2E:** Chromium journeys for login, watchlist ticks, order/close/P&L, history, and live
-  responsive reflow.
-- **Mobile E2E:** Pixel 7 (Chromium/Android characteristics) and iPhone 14 (WebKit/iOS
-  characteristics), using touch input for the full Screenplay trading journey plus real-viewport
-  breakpoint and overflow assertions. The E2E lane verifies app-vs-core consistency; correctness is
-  pinned by the PRS oracle in the unit lane.
-- **CI:** the dependency audit and `npm run verify` run on every PR and push to `main`, with
-  Playwright reports retained on failure. The same exact-SHA job graph then validates the Pages
-  artifact; a failed verification skips both artifact construction and deployment.
+- **Unit:** 140 Vitest tests across 15 files covering seeded feed determinism, integer P&L/commission/swap
+  (including explicit `rateDecimals` and symmetric odd-lot rounding), safe-integer validation boundaries,
+  hardened session storage, portfolio lifecycle, escaped UI views (`positions`, `history` cap, `watchlist`),
+  rAF resize throttling, and fail-closed CI/audit workflow contracts.
+- **Desktop E2E:** 20 Chromium journeys for login, watchlist ticks, order/close/equity/P&L, USD/JPY SELL,
+  reload reset, live responsive reflow, and `@axe-core/playwright` WCAG 2.0/2.1/2.2 A & AA + contrast checks.
+- **Mobile E2E:** 16 mobile executions — 8 on Pixel 7 (Chromium/Android characteristics) and 8 on
+  iPhone 14 (WebKit/iOS characteristics) — using touch input for Screenplay single- and multi-position
+  trading journeys (`test.step` narratives), real-viewport breakpoint, zero-overflow, and zero-clipping
+  assertions at `0.10` and `100.00` lots, plus `@axe-core/playwright` WCAG scans across login,
+  open-position, and closed-history states. The E2E lane verifies app-vs-core consistency; correctness
+  is pinned by the PRS oracle in the unit lane.
+- **CI and Scheduled Audit:** SHA-pinned [CI](.github/workflows/ci.yml) runs `npm audit --audit-level=high`
+  and `npm run verify` on every PR and push to `main` (Playwright reports retained on failure, PR
+  cancellation scoped strictly to pull requests, and `pages-deploy` concurrency protecting `main`
+  deployments). A failed verification skips both Pages artifact construction and deployment. Weekly
+  [Dependency audit](.github/workflows/dependency-audit.yml) runs every Monday at `06:00 UTC` (plus
+  `workflow_dispatch` and PR path filters) with read-only `contents: read` permissions and 7-day audit
+  JSON artefacts per [`docs/dependency-audit-policy.md`](docs/dependency-audit-policy.md).
 - **Deployment:** successful `main` verification unlocks the least-privilege Pages upload and deploy
   jobs. PRs validate the production build and asset paths without uploading or deploying. The public
   login → order → price move → close → history → balance journey has been smoke-tested.
