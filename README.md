@@ -25,12 +25,13 @@ reload; your profile stays signed in.” See
 ## Status
 
 **Delivery and maintenance.** MF-01…MF-14, TRIAGE-01…06, CODEX-01…10, GEMINI-01…05, MF-MAINT-01,
-and LIFECYCLE-P7-B3 are delivered on `main`, and bounded maintenance item `MF-MAINT-02` (remediating
-Antigravity Gemini 4 v1 review findings `R-1`–`R-8` and adding weekly dependency-audit monitoring) is
-verified for review. Coverage spans the responsive SUT, deterministic domain core, desktop/mobile E2E,
-emulated Pixel/iPhone breakpoint and clipping checks, automated `@axe-core/playwright` WCAG 2.0/2.1/2.2
-A & AA scans, Screenplay journeys, SHA-pinned CI gate, verified Pages deployment, registry onboarding,
-[v3 handover](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/session-notes/mobile-forex-automation_session-notes_v3_20260727T1615Z.md),
+LIFECYCLE-P7-B3, and `MF-MAINT-02` ([PR #46](https://github.com/GBrooks1970/mobile-forex-automation/pull/46),
+`e7dfbab`, remediating Antigravity Gemini 4 v1 review findings `R-1`–`R-8` and adding weekly
+dependency-audit monitoring) are delivered on `main`, with zero open maintenance items. Coverage
+spans the responsive SUT, deterministic domain core, desktop/mobile E2E, emulated Pixel/iPhone
+breakpoint and clipping checks, automated `@axe-core/playwright` WCAG 2.0/2.1/2.2 A & AA scans,
+Screenplay journeys, SHA-pinned CI gate, verified Pages deployment, registry onboarding,
+[session handovers](https://github.com/GBrooks1970/test-automation-portfolio/tree/main/session-notes),
 and [portfolio landing card](https://gbrooks1970.github.io/portfolio/). The suite contains
 **140 unit tests + 36 Playwright executions** (including 9 axe-core WCAG scans across desktop Chromium,
 Pixel 7 Chromium, and iPhone 14 WebKit). See
@@ -44,8 +45,8 @@ and [`docs/backlog.md`](docs/backlog.md) (current maintenance, roadmap and revie
 ## Development Workflow
 
   - **What is authoritative now?** Start with the [backlog](docs/backlog.md).
-    All seven product phases, MF-MAINT-01, and LIFECYCLE-P7-B3 are closed;
-    `MF-MAINT-02` is open under review. For scope and behaviour read the
+    All seven product phases, MF-MAINT-01, LIFECYCLE-P7-B3, and `MF-MAINT-02`
+    are closed on `main` (zero open maintenance items). For scope and behaviour read the
     [design](docs/design-document.md), the [emulation decision](docs/adr/ADR-0001-approach.md)
     and the [profile persistence decision](docs/adr/ADR-0002-profile-only-persistence.md).
     The [plan index](docs/implementation-plans/_index.md) lists current
