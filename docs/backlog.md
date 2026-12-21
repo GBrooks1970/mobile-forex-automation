@@ -6,8 +6,8 @@
 
 # Mobile Forex Automation — Backlog
 
-**Version:** 20 — MF-MAINT-02 opened (approved under XPS-01 v1); LIFECYCLE-P7-B3 delivery recorded.
-**Last Updated:** 2026-12-16
+**Version:** 21 — MF-MAINT-02 closed (PR #46, `e7dfbab`, 2026-12-21); zero open maintenance items.
+**Last Updated:** 2026-12-21
 **Based on:** `docs/design-document.md` v0.9 and the Mobile Forex Trading App PRS in
 `project-specs/`. Approach fixed by `docs/adr/ADR-0001-approach.md` (web + Playwright emulation);
 state lifetime fixed by `docs/adr/ADR-0002-profile-only-persistence.md`.
@@ -26,19 +26,23 @@ merged and verified.
 
 ## Active maintenance
 
-Open items: **1** (`MF-MAINT-02`). See [completed maintenance](#completed-maintenance).
+Open items: **0**. See [completed maintenance](#completed-maintenance).
+
+## Completed maintenance
 
 ### MF-MAINT-02 · Review remediation, mobile UI repair, and CI hardening
 
-  - **Approved 16 December 2026 (open).** Scoped under portfolio umbrella plan `XPS-01 v1` (Tranche 1)
-    to remediate all eight findings (`R-1` to `R-8`) from the merged
+  - **Closed 21 December 2026.** The [approved plan](implementation-plans/2026-12-14_mf-maint-02-review-remediation-and-hardening.md#outcome)
+    (`XPS-01 v1`, Tranche 1; `Q-1(a)`, `Q-2(a)`, `Q-3(a)`) reached `main` in
+    [PR #46](https://github.com/GBrooks1970/mobile-forex-automation/pull/46) at `e7dfbab`,
+    remediating all eight findings (`R-1` to `R-8`) from the merged
     [Antigravity Gemini 4 v1 code review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T1508Z/01_EXECUTIVE_SUMMARY.md),
-    add the weekly scheduled `dependency-audit.yml` workflow (`XPS-01` D6), add `@axe-core/playwright`
-    accessibility gating (`Q-2(a)`), and reconcile maintained documentation.
-  - **Plan.** See the [approved plan](implementation-plans/2026-12-14_mf-maint-02-review-remediation-and-hardening.md).
-    Owner retains explicit merge authority; branch `maint/mf-maint-02-review-remediation`.
-
-## Completed maintenance
+    adding `@axe-core/playwright` WCAG gating (`9` scans across desktop Chromium, Pixel 7 Chromium
+    and iPhone 14 WebKit), and adding weekly `.github/workflows/dependency-audit.yml` (`XPS-01` D6).
+  - **Acceptance.** Exact-merge `main` CI run [`50840707684`](https://github.com/GBrooks1970/mobile-forex-automation/actions/runs/50840707684)
+    passed (`140` Vitest + `36` Playwright executions, `0` `npm audit` vulnerabilities); live Pages
+    returned HTTP `200`; four confirmed-merged `codex/*` remote branches were pruned (`Q-3(a)`).
+    See the [delivery record](implementation-logs/2026-12-16_mf-maint-02-review-remediation.md).
 
 ### LIFECYCLE-P7-B3 · Mobile Forex development workflow
 
